@@ -82,6 +82,26 @@ Each topic follows the same sequence:
 Sample-paper analysis, model answers, mock examinations, and additional
 visualizations will be added as preparation continues.
 
+## GitHub Pages
+
+This repository can now be published directly with GitHub Pages.
+
+Files added for deployment:
+
+- `index.html`: site landing page
+- `.github/workflows/deploy-pages.yml`: GitHub Actions workflow that deploys
+  the repository contents to Pages on every push to `main`
+
+To finish setup in GitHub:
+
+1. Open repository `Settings`.
+2. Go to `Pages`.
+3. Set the source to `GitHub Actions`.
+4. Push `main` or run the workflow manually.
+
+After deployment, the site entry point will be `index.html`, with the main
+interactive study tool available at `DRL_VISUAL_LAB.html`.
+
 ## Course Material
 
 Lecture recordings, instructor slides, and other supplied course files are
