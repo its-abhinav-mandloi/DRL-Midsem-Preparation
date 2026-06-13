@@ -3,6 +3,7 @@
 # Instructor-provided and locally stored course assets
 Materials/
 Recordings/
+sample-papers/source/
 
 # Python and notebook environments
 .venv/

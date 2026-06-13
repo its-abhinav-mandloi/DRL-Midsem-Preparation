@@ -17,12 +17,40 @@ announcement:
 
 ## Repository Contents
 
+- [`AGENTS.md`](AGENTS.md): durable instructions automatically used by new
+  Codex project chats.
+- [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md): learner profile, confirmed exam
+  scope, teaching strategy, assets, and current state.
+- [`STUDY_PROGRESS.md`](STUDY_PROGRESS.md): cross-chat mastery evidence,
+  current focus, session log, and next actions.
 - [`DRL_MIDSEM_2_DAY_PLAN.md`](DRL_MIDSEM_2_DAY_PLAN.md): detailed two-day
   timetable, formulas, worked-practice structure, mastery checks, and exam
   strategy.
 - [`DRL_VISUAL_LAB.html`](DRL_VISUAL_LAB.html): dependency-free interactive
   visualizations for bandits, Bellman and Dynamic Programming updates,
   Monte Carlo versus TD learning, and rapid recall.
+- [`.agents/skills/drl-midsem-tutor/`](.agents/skills/drl-midsem-tutor/):
+  reusable project skill for lessons, quizzes, sample-paper analysis, model
+  answers, progress tracking, and Git maintenance.
+- [`notes/`](notes/), [`practice/`](practice/), and
+  [`sample-papers/`](sample-papers/): durable outputs created during tutoring.
+
+## Starting A New Codex Chat
+
+Open a new chat inside this repository and ask naturally, for example:
+
+- `Teach me RL fundamentals from the beginning.`
+- `Continue from my current progress.`
+- `Quiz me on MDP and Bellman equations.`
+- `Analyze the attached sample paper and update the plan.`
+
+New project chats automatically receive `AGENTS.md`. They then read the shared
+context and progress files and can invoke `$drl-midsem-tutor`. You can also
+invoke it explicitly:
+
+```text
+Use $drl-midsem-tutor to continue my next lesson.
+```
 
 ## Using the Visual Lab
 
