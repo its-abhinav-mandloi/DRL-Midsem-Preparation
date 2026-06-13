@@ -8,14 +8,10 @@ Use:
 notes/
   00-formula-sheet.md
   01-rl-fundamentals.md
-  02-mdp-bellman.md
-  03-dynamic-programming.md
-  04-mab-foundations.md
-  05-advanced-mab.md
-  06-monte-carlo-prediction.md
-  07-monte-carlo-control.md
-  08-temporal-difference.md
-  09-dp-mc-td-comparison.md
+  02-bandits.md
+  03-finite-mdp.md
+  04-dynamic-programming.md
+  05-monte-carlo.md
 
 practice/
   quizzes/
