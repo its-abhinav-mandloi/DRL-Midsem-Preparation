@@ -567,7 +567,6 @@
     }
 
     .fill.mc { background: var(--purple); }
-    .fill.td { background: var(--green); }
     .fill.dp { background: var(--cyan); }
 
     .path {
@@ -693,13 +692,13 @@
         <h1 id="page-title">See the update. Then do the math.</h1>
         <p class="hero-copy">
           A dependency-free lab for Multi-Armed Bandits, Bellman and Dynamic
-          Programming updates, and Monte Carlo versus Temporal Difference learning.
+          Programming updates, and on-policy Monte Carlo control.
           Change the controls, predict the result, and run it.
         </p>
       </div>
       <aside class="hero-side" aria-label="Exam summary">
         <div class="stat"><span>Exam weight</span><strong>30%</strong></div>
-        <div class="stat"><span>Question pattern</span><strong>4 + sub-parts</strong></div>
+        <div class="stat"><span>Question pattern</span><strong>5 x about 6%</strong></div>
         <div class="stat"><span>Core rule</span><strong>Predict before Run</strong></div>
         <div class="stat"><span>Works offline</span><strong>Yes</strong></div>
       </aside>
@@ -709,7 +708,7 @@
       <button class="tab" role="tab" aria-selected="true" aria-controls="overview">Concept Map</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="bandit">Bandit Lab</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="dp">Bellman + DP</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="mctd">MC vs TD</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="mccontrol">On-Policy MC</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="quiz">Rapid Recall</button>
     </nav>
 
@@ -724,7 +723,7 @@
             <div class="flow-arrow">or</div>
             <div class="flow-node"><div><strong>MDP</strong>Sequential states, actions, rewards</div></div>
             <div class="flow-arrow">then</div>
-            <div class="flow-node"><div><strong>DP / MC / TD</strong>Choose by available knowledge and update timing</div></div>
+            <div class="flow-node"><div><strong>DP / MC</strong>Known model planning or complete-episode learning</div></div>
           </div>
         </article>
 
@@ -743,8 +742,8 @@
               <tr><td>MAB</td><td>At one fixed location, repeatedly choose a restaurant with unknown payoff.</td></tr>
               <tr><td>MDP</td><td>Every action changes location, time, traffic exposure, and future options.</td></tr>
               <tr><td>DP</td><td>Plan with a known traffic and reward model.</td></tr>
-              <tr><td>MC</td><td>Learn from complete delivery shifts.</td></tr>
-              <tr><td>TD</td><td>Update after each delivery transition.</td></tr>
+              <tr><td>MC prediction</td><td>Estimate values from complete delivery shifts.</td></tr>
+              <tr><td>On-policy MC control</td><td>Use an epsilon-soft policy to generate shifts, estimate action values, and improve that same policy.</td></tr>
             </tbody>
           </table>
         </article>
@@ -755,13 +754,13 @@
           <div class="equation-list" style="margin-top: 1rem">
             <div class="equation">Known model + full expectation -> DP</div>
             <div class="equation">Unknown model + complete episode -> MC</div>
-            <div class="equation">Unknown model + step update -> TD</div>
+            <div class="equation">MC control -> estimate Q(s,a) and improve an epsilon-soft policy</div>
             <div class="equation">Single state + repeated choices -> MAB</div>
           </div>
           <div class="note" style="margin-top: 1rem">
             Exam habit: before writing an update, identify the target. DP uses an
-            expected backup, MC uses a complete sampled return, and TD uses one reward
-            plus an estimated next-state value.
+            expected backup, while MC uses a complete sampled return. Off-policy
+            methods and TD are outside the revised mid-semester scope.
           </div>
         </article>
       </div>
@@ -927,28 +926,29 @@
       </div>
     </section>
 
-    <section class="view" id="mctd" role="tabpanel">
+    <section class="view" id="mccontrol" role="tabpanel">
       <div class="grid">
         <article class="card span-12">
-          <p class="eyebrow">Unknown model</p>
-          <h2>Monte Carlo versus TD(0)</h2>
+          <p class="eyebrow">Complete episodes, same policy</p>
+          <h2>On-policy first-visit MC control</h2>
           <p class="sub">
-            A random-walk agent starts at B. Left terminal gives -1 and right terminal
-            gives +1. TD updates during the episode; MC waits for the terminal return.
+            A delivery policy chooses actions at Restaurant and Delay states. It
+            generates a complete episode, updates first-visit Q(s,a), then becomes
+            epsilon-greedy with respect to the new action values.
           </p>
 
           <div class="controls">
             <label>
-              Step size alpha: <output id="alpha-out">0.10</output>
-              <input id="alpha" type="range" min="0.05" max="1" step="0.05" value="0.10">
+              Epsilon: <output id="mc-epsilon-out">0.20</output>
+              <input id="mc-epsilon" type="range" min="0" max="1" step="0.05" value="0.20">
             </label>
             <label>
-              Discount gamma: <output id="mctd-gamma-out">1.00</output>
-              <input id="mctd-gamma" type="range" min="0" max="1" step="0.05" value="1">
+              Discount gamma: <output id="mc-gamma-out">1.00</output>
+              <input id="mc-gamma" type="range" min="0" max="1" step="0.05" value="1">
             </label>
             <label>
               Animation speed
-              <select id="speed">
+              <select id="mc-speed">
                 <option value="600">Slow: inspect every update</option>
                 <option value="250" selected>Normal</option>
                 <option value="50">Fast</option>
@@ -963,33 +963,33 @@
           </div>
 
           <div class="metric-grid">
-            <div class="metric"><span>Episodes</span><strong id="episodes">0</strong></div>
-            <div class="metric"><span>Current state</span><strong id="current-state">B</strong></div>
-            <div class="metric"><span>Last terminal reward</span><strong id="terminal-reward">-</strong></div>
-            <div class="metric"><span>Status</span><strong id="episode-status">Ready</strong></div>
+            <div class="metric"><span>Episodes</span><strong id="mc-episodes">0</strong></div>
+            <div class="metric"><span>Last return</span><strong id="mc-last-return">-</strong></div>
+            <div class="metric"><span>Greedy at Restaurant</span><strong id="mc-greedy-r">Express</strong></div>
+            <div class="metric"><span>Greedy at Delay</span><strong id="mc-greedy-d">Recover</strong></div>
           </div>
 
           <h3>Current trajectory</h3>
-          <div class="path" id="episode-path"><span class="path-step">B</span></div>
+          <div class="path" id="mc-path"><span class="path-step">Restaurant</span></div>
         </article>
 
         <article class="card span-6">
-          <h3>Monte Carlo values</h3>
-          <p class="sub">Purple updates happen only after the episode terminates.</p>
-          <div class="value-bars" id="mc-bars"></div>
-          <div class="formula">V(S_t) <- V(S_t) + alpha [G_t - V(S_t)]</div>
+          <h3>First-visit action values</h3>
+          <p class="sub">Q updates occur only after the complete episode ends.</p>
+          <div id="mc-q-table"></div>
+          <div class="formula">Q(S_t,A_t) <- Q + [1/N(S_t,A_t)] [G_t - Q]</div>
         </article>
 
         <article class="card span-6">
-          <h3>TD(0) values</h3>
-          <p class="sub">Green updates happen after every transition.</p>
-          <div class="value-bars" id="td-bars"></div>
-          <div class="formula">V(S_t) <- V(S_t) + alpha [R + gamma V(S') - V(S_t)]</div>
+          <h3>Current epsilon-soft policy</h3>
+          <p class="sub">The greedy action keeps most probability; every action retains exploration probability.</p>
+          <div id="mc-policy-table"></div>
+          <div class="formula">pi(greedy|s) = 1-epsilon+epsilon/m; pi(other|s) = epsilon/m</div>
         </article>
 
         <article class="card span-12">
           <h3>Update log</h3>
-          <div class="log" id="mctd-log">Predict which method updates first, then run one episode.</div>
+          <div class="log" id="mc-log">Predict the actions, returns, and policy change, then run one episode.</div>
         </article>
       </div>
     </section>
@@ -1019,7 +1019,7 @@
           <div class="equation-list" style="margin-top: 1rem">
             <div class="equation">DP target = expected one-step backup</div>
             <div class="equation">MC target = complete sampled return G_t</div>
-            <div class="equation">TD target = R + gamma V(next)</div>
+            <div class="equation">MC control = first-visit Q update + epsilon-greedy improvement</div>
             <div class="equation">Bandit update = old estimate + step size x error</div>
           </div>
           <div class="note" style="margin-top: 1rem">
@@ -1062,8 +1062,8 @@
     bindRange("#epsilon", "#epsilon-out");
     bindRange("#ucb-c", "#ucb-out");
     bindRange("#gamma", "#gamma-out");
-    bindRange("#alpha", "#alpha-out");
-    bindRange("#mctd-gamma", "#mctd-gamma-out");
+    bindRange("#mc-epsilon", "#mc-epsilon-out");
+    bindRange("#mc-gamma", "#mc-gamma-out");
 
     // ---------------- Bandit lab ----------------
     const banditEnvironments = {
@@ -1308,60 +1308,107 @@
     );
     $("#gamma").addEventListener("input", renderDp);
 
-    // ---------------- MC versus TD lab ----------------
-    const walkStates = ["A", "B", "C"];
-    let learning = {};
+    // ---------------- On-policy first-visit MC control ----------------
+    const mcStates = {
+      Restaurant: ["Express", "Standard"],
+      Delay: ["Recover", "Wait"]
+    };
+    let mcLearning = {};
     let episodeBusy = false;
 
     function resetLearning() {
-      learning = {
-        mc: { A: 0, B: 0, C: 0 },
-        td: { A: 0, B: 0, C: 0 },
+      mcLearning = {
+        q: {
+          Restaurant: { Express: 0, Standard: 0 },
+          Delay: { Recover: 0, Wait: 0 }
+        },
+        n: {
+          Restaurant: { Express: 0, Standard: 0 },
+          Delay: { Recover: 0, Wait: 0 }
+        },
         episodes: 0,
-        path: ["B"],
-        terminalReward: null
+        pathHtml: '<span class="path-step">Restaurant</span>',
+        lastReturn: null
       };
       episodeBusy = false;
-      $("#mctd-log").textContent = "Reset. Predict which method updates first, then run one episode.";
-      $("#episode-status").textContent = "Ready";
-      renderLearning();
+      $("#mc-log").textContent =
+        "Reset. Predict the epsilon-soft actions and which Q values will change.";
+      renderMcControl();
     }
 
-    function valueToWidth(value) {
-      return clamp(50 + value * 45, 5, 95);
+    function mcGreedyAction(state) {
+      const actions = mcStates[state];
+      const values = actions.map((action) => mcLearning.q[state][action]);
+      return actions[argmax(values)];
     }
 
-    function renderValueBars(containerSelector, values, className) {
-      const container = $(containerSelector);
-      container.innerHTML = walkStates.map((state) =>
-        '<div class="value-row">' +
-        "<strong>" + state + "</strong>" +
-        '<div class="track"><div class="fill ' + className + '" style="width:' +
-        valueToWidth(values[state]) + '%"></div></div>' +
-        "<span>" + format(values[state]) + "</span>" +
-        "</div>"
-      ).join("");
+    function mcPolicyProbability(state, action) {
+      const epsilon = Number($("#mc-epsilon").value);
+      const actions = mcStates[state];
+      const greedy = mcGreedyAction(state);
+      return action === greedy
+        ? 1 - epsilon + epsilon / actions.length
+        : epsilon / actions.length;
     }
 
-    function renderLearning() {
-      $("#episodes").textContent = learning.episodes;
-      $("#terminal-reward").textContent = learning.terminalReward === null ? "-" : learning.terminalReward;
-      $("#current-state").textContent = learning.path[learning.path.length - 1];
-      $("#episode-path").innerHTML = learning.path.map((state, index) =>
-        (index ? '<span class="path-arrow">-></span>' : "") +
-        '<span class="path-step">' + state + "</span>"
-      ).join("");
-      renderValueBars("#mc-bars", learning.mc, "mc");
-      renderValueBars("#td-bars", learning.td, "td");
+    function chooseMcAction(state) {
+      const actions = mcStates[state];
+      const epsilon = Number($("#mc-epsilon").value);
+      if (Math.random() < epsilon) {
+        return actions[Math.floor(Math.random() * actions.length)];
+      }
+      return mcGreedyAction(state);
     }
 
-    function nextWalkState(state) {
-      const index = walkStates.indexOf(state);
-      const direction = Math.random() < 0.5 ? -1 : 1;
-      const nextIndex = index + direction;
-      if (nextIndex < 0) return { state: "Left T", reward: -1, terminal: true };
-      if (nextIndex >= walkStates.length) return { state: "Right T", reward: 1, terminal: true };
-      return { state: walkStates[nextIndex], reward: 0, terminal: false };
+    function mcTransition(state, action) {
+      if (state === "Restaurant" && action === "Express") {
+        return Math.random() < 0.55
+          ? { nextState: "Terminal", reward: 8, terminal: true }
+          : { nextState: "Delay", reward: -2, terminal: false };
+      }
+      if (state === "Restaurant" && action === "Standard") {
+        return { nextState: "Delay", reward: 1, terminal: false };
+      }
+      if (state === "Delay" && action === "Recover") {
+        return {
+          nextState: "Terminal",
+          reward: Math.random() < 0.8 ? 5 : -3,
+          terminal: true
+        };
+      }
+      return { nextState: "Terminal", reward: 1, terminal: true };
+    }
+
+    function renderMcControl() {
+      $("#mc-episodes").textContent = mcLearning.episodes;
+      $("#mc-last-return").textContent =
+        mcLearning.lastReturn === null ? "-" : format(mcLearning.lastReturn);
+      $("#mc-greedy-r").textContent = mcGreedyAction("Restaurant");
+      $("#mc-greedy-d").textContent = mcGreedyAction("Delay");
+      $("#mc-path").innerHTML = mcLearning.pathHtml;
+
+      const rows = [];
+      const policyRows = [];
+      Object.entries(mcStates).forEach(([state, actions]) => {
+        actions.forEach((action) => {
+          rows.push(
+            "<tr><td>" + state + "</td><td>" + action + "</td><td>" +
+            format(mcLearning.q[state][action]) + "</td><td>" +
+            mcLearning.n[state][action] + "</td></tr>"
+          );
+          policyRows.push(
+            "<tr><td>" + state + "</td><td>" + action + "</td><td>" +
+            format(mcPolicyProbability(state, action), 2) + "</td></tr>"
+          );
+        });
+      });
+
+      $("#mc-q-table").innerHTML =
+        '<table class="compare"><thead><tr><th>State</th><th>Action</th><th>Q</th><th>N</th></tr></thead><tbody>' +
+        rows.join("") + "</tbody></table>";
+      $("#mc-policy-table").innerHTML =
+        '<table class="compare"><thead><tr><th>State</th><th>Action</th><th>pi(a|s)</th></tr></thead><tbody>' +
+        policyRows.join("") + "</tbody></table>";
     }
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -1369,73 +1416,75 @@
     async function runEpisode(animate = true) {
       if (episodeBusy) return;
       episodeBusy = true;
-      $("#episode-status").textContent = "Running";
-      const alpha = Number($("#alpha").value);
-      const gamma = Number($("#mctd-gamma").value);
-      const delay = animate ? Number($("#speed").value) : 0;
-      const visited = [];
-      let state = "B";
-      learning.path = [state];
-      learning.terminalReward = null;
-      let log = "";
-      renderLearning();
+      const gamma = Number($("#mc-gamma").value);
+      const delay = animate ? Number($("#mc-speed").value) : 0;
+      const episode = [];
+      const pathParts = ['<span class="path-step">Restaurant</span>'];
+      let state = "Restaurant";
 
-      let safety = 0;
-      while (safety < 100) {
-        safety += 1;
-        visited.push(state);
-        const outcome = nextWalkState(state);
-        const nextValue = outcome.terminal ? 0 : learning.td[outcome.state];
-        const target = outcome.reward + gamma * nextValue;
-        const oldValue = learning.td[state];
-        const error = target - oldValue;
-        learning.td[state] += alpha * error;
-        learning.path.push(outcome.state);
-
-        log += "TD: V(" + state + ") = " + format(oldValue) + " + " + format(alpha) +
-          "[" + outcome.reward + " + " + format(gamma) + "V(" + outcome.state + ") - " +
-          format(oldValue) + "] = " + format(learning.td[state]) + "\n";
-        $("#mctd-log").textContent = log;
-        renderLearning();
-        if (delay) await sleep(delay);
-
-        if (outcome.terminal) {
-          learning.terminalReward = outcome.reward;
-          break;
-        }
-        state = outcome.state;
+      while (state !== "Terminal") {
+        const action = chooseMcAction(state);
+        const outcome = mcTransition(state, action);
+        episode.push({ state, action, reward: outcome.reward });
+        pathParts.push(
+          '<span class="path-arrow">--' + action + " / " +
+          (outcome.reward >= 0 ? "+" : "") + outcome.reward + '--></span>',
+          '<span class="path-step">' + outcome.nextState + "</span>"
+        );
+        state = outcome.nextState;
       }
 
-      let returnG = 0;
-      for (let i = visited.length - 1; i >= 0; i -= 1) {
-        const reward = i === visited.length - 1 ? learning.terminalReward : 0;
-        returnG = reward + gamma * returnG;
-        const visitedState = visited[i];
-        const oldValue = learning.mc[visitedState];
-        learning.mc[visitedState] += alpha * (returnG - oldValue);
-        log += "MC: V(" + visitedState + ") = " + format(oldValue) + " + " + format(alpha) +
-          "[" + format(returnG) + " - " + format(oldValue) + "] = " +
-          format(learning.mc[visitedState]) + "\n";
+      mcLearning.pathHtml = pathParts.join("");
+      renderMcControl();
+      if (delay) await sleep(delay);
+
+      let G = 0;
+      let log = "Episode generated by the current epsilon-soft policy:\n";
+      log += episode.map((step) =>
+        "(" + step.state + ", " + step.action + ", R=" + step.reward + ")"
+      ).join(" -> ") + "\n\nFirst-visit updates after termination:\n";
+
+      const seen = new Set();
+      for (let i = episode.length - 1; i >= 0; i -= 1) {
+        const step = episode[i];
+        G = step.reward + gamma * G;
+        const key = step.state + "|" + step.action;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const oldQ = mcLearning.q[step.state][step.action];
+        mcLearning.n[step.state][step.action] += 1;
+        const count = mcLearning.n[step.state][step.action];
+        mcLearning.q[step.state][step.action] +=
+          (G - oldQ) / count;
+        log += "G(" + step.state + "," + step.action + ") = " +
+          format(G) + "\nQ_new = " + format(oldQ) + " + 1/" + count +
+          "[" + format(G) + " - " + format(oldQ) + "] = " +
+          format(mcLearning.q[step.state][step.action]) + "\n\n";
       }
 
-      learning.episodes += 1;
-      $("#mctd-log").textContent = log + "\nMC updated only after terminal. TD updated at every step.";
-      $("#episode-status").textContent = "Complete";
+      mcLearning.episodes += 1;
+      mcLearning.lastReturn = episode.reduceRight(
+        (returnValue, step) => step.reward + gamma * returnValue,
+        0
+      );
+      log += "Policy improvement is automatic: the same policy is now epsilon-greedy with respect to the updated Q.";
+      $("#mc-log").textContent = log;
       episodeBusy = false;
-      renderLearning();
+      renderMcControl();
     }
 
     async function runManyEpisodes() {
       if (episodeBusy) return;
-      for (let i = 0; i < 20; i += 1) {
-        await runEpisode(false);
-      }
-      $("#mctd-log").textContent += "\n\nFinished 20 episodes. Compare how close the two methods are.";
+      for (let i = 0; i < 20; i += 1) await runEpisode(false);
+      $("#mc-log").textContent +=
+        "\n\nFinished 20 episodes. Inspect the greedy actions and confirm every action still has non-zero probability when epsilon > 0.";
     }
 
     $("#episode-one").addEventListener("click", () => runEpisode(true));
     $("#episode-twenty").addEventListener("click", runManyEpisodes);
     $("#episode-reset").addEventListener("click", resetLearning);
+    $("#mc-epsilon").addEventListener("input", renderMcControl);
 
     // ---------------- Quiz ----------------
     const quiz = [
@@ -1460,16 +1509,16 @@
         a: "First-visit uses only the return following the first occurrence of a state in each episode. Every-visit uses returns following all occurrences."
       },
       {
-        q: "What does it mean that TD bootstraps?",
-        a: "TD updates one value estimate using another current estimate, V(next state), inside its target."
+        q: "Why are action values needed for model-free Monte Carlo control?",
+        a: "Without a transition model, state values alone cannot compare actions. Q(s,a) directly estimates the return for each available action."
       },
       {
-        q: "State the TD(0) target and TD error.",
-        a: "Target = R_(t+1) + gamma V(S_(t+1)). Error = target - V(S_t)."
+        q: "What makes first-visit MC control on-policy?",
+        a: "The same epsilon-soft policy generates the episodes and is improved using the action-value estimates learned from those episodes."
       },
       {
-        q: "Give the one-line distinction among DP, MC, and TD.",
-        a: "DP uses a known model and expected backups; MC uses complete sampled returns; TD uses sampled transitions and bootstrapped one-step targets."
+        q: "For m actions, what probability does an epsilon-greedy policy assign?",
+        a: "The greedy action gets 1 - epsilon + epsilon/m; every non-greedy action gets epsilon/m."
       }
     ];
     let quizIndex = 0;

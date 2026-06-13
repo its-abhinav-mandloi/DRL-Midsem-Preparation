@@ -53,7 +53,7 @@ Reuse explanations from the chat only after correcting and organizing them.
 After an assessed lesson:
 
 1. Update status and confidence.
-2. Record evidence such as `4/5 recall; TD numerical independent`.
+2. Record evidence such as `4/5 recall; UCB numerical independent`.
 3. Record misconceptions in the mistake section.
 4. Add one concrete next action.
 5. Append a dated session-log row.

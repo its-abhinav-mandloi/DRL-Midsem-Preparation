@@ -12,8 +12,11 @@ announcement:
 - Multi-Armed Bandits
 - Markov Decision Process framework
 - Dynamic Programming
-- Monte Carlo prediction, control, and incremental updates
-- Temporal-Difference learning
+- Monte Carlo prediction and action-value estimation
+- On-policy first-visit MC control for epsilon-soft policies
+
+Off-policy MC and Temporal-Difference learning are not in the revised
+mid-semester syllabus.
 
 ## Repository Contents
 
@@ -28,7 +31,7 @@ announcement:
   strategy.
 - [`DRL_VISUAL_LAB.html`](DRL_VISUAL_LAB.html): dependency-free interactive
   visualizations for bandits, Bellman and Dynamic Programming updates,
-  Monte Carlo versus TD learning, and rapid recall.
+  on-policy Monte Carlo control, and rapid recall.
 - [`.agents/skills/drl-midsem-tutor/`](.agents/skills/drl-midsem-tutor/):
   reusable project skill for lessons, quizzes, sample-paper analysis, model
   answers, progress tracking, and Git maintenance.

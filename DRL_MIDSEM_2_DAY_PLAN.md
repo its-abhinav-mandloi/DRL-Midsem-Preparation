@@ -1,794 +1,478 @@
-# DRL Mid-Semester: Two-Day Full-Syllabus Plan
+# DRL Mid-Semester: Revised Two-Day Plan
 
-## 1. Exam scope confirmed from the professor's slide
+## Authoritative Scope
 
-The mid-semester preparation slide in `DRL #6-7 - Monte Carlo Methods (2).pptx`
-states:
+The instructor update dated June 13, 2026 replaces the older syllabus.
 
-- Weight: 30%
-- Questions: 4, with sub-parts
-- Introduction to Reinforcement Learning
-- Multi-Armed Bandit Problem
-- Markov Decision Process (MDP) framework
-- Dynamic Programming solution
-- Monte Carlo methods: prediction, control, and incremental MC
+- Exam weight: 30%
+- Pattern: 5 questions, each worth about 6%
+- Mix: conceptual and numerical problems
+- Questions may apply expressions, concepts, and algorithms to scenarios not
+  shown directly in the slides
+- Study sources: lecture slides/notes plus the listed sections of Sutton and
+  Barto
+
+Included:
+
+1. Introduction to RL, TB 1.1-1.4
+2. MAB, TB 2.1-2.7 and 2.9
+3. Finite MDP, TB 3.1-3.8
+4. DP, TB 4.1-4.7, aligned with slides/notes
+5. MC prediction, action-value estimation, and on-policy first-visit MC
+   control for epsilon-soft policies
+
+Excluded:
+
+- Off-policy MC and importance sampling
 - Temporal-Difference learning
+- MCTS, AlphaGo, deep policy gradients, and Distributed ML
 
-Assumption: the two preparation days are Saturday, June 13, 2026 and Sunday,
-June 14, 2026, with the exam on or around Monday, June 15, 2026.
+Full marks are the preparation target, not a guarantee.
 
-Full marks cannot be guaranteed, but this plan is designed to maximize the
-score by covering every listed topic and emphasizing worked numericals,
-comparisons, and closed-book recall.
+## Learning Method
 
-## 2. What not to study yet
+Use 50 minutes of study followed by a 10-minute break.
 
-Do not spend scarce time on these until all mastery checks in this document
-are complete:
+For every concept:
 
-- Distributed ML slides and HTML visualizations
-- MCTS and AlphaGo
-- Deep policy gradients
-- Advanced importance-sampling proofs
-- Full-length passive rewatching of every recording
+1. See the idea through a diagram or visualization.
+2. Explain it aloud in simple language.
+3. Define every symbol and derive the expression.
+4. Solve one worked example.
+5. Solve a similar problem without looking.
+6. Write a marks-oriented answer.
+7. Complete a closed-book check.
 
-For MC control, learn on-policy control properly. Also know the basic meaning
-of off-policy learning and the purpose of importance sampling, but leave the
-long proof until the core syllabus is secure.
-
-## 3. The learning method for every block
-
-Use a 50-minute study and 10-minute break cycle.
-
-Every concept must pass through this sequence:
-
-1. **See it:** draw the process or run a visualization.
-2. **Say it:** explain it aloud in simple language without notes.
-3. **Write it:** write the central formula and label every term.
-4. **Use it:** solve one numerical or trace one algorithm by hand.
-5. **Test it:** answer three closed-book questions.
-
-Do not copy complete slides into notes. For each topic, create only:
-
-- One visual diagram
-- One formula box
-- One worked example
-- One comparison table
-- Three likely exam questions
-
-## 4. One real-world example connecting the syllabus
-
-Use a food-delivery rider throughout the course.
-
-```mermaid
-flowchart LR
-    S["State: location, time, battery"] --> A["Action: accept order, wait, recharge"]
-    A --> E["Environment changes"]
-    E --> R["Reward: income - delay - energy cost"]
-    R --> S2["Next state"]
-    S2 --> A
-```
-
-- **RL:** the rider learns actions that maximize long-term income.
-- **MAB:** at one fixed location, choose one of several restaurants without
-  considering a changing state.
-- **MDP:** location, traffic, time, and battery form states; actions cause
-  probabilistic state transitions.
-- **DP:** use policy/value iteration when all traffic transition
-  probabilities and rewards are known.
-- **MC:** estimate values from completed delivery shifts when the model is
-  unknown.
-- **TD:** update the current state's value after every delivery step without
-  waiting for the shift to finish.
-
-## 5. Big-picture concept map
-
-```mermaid
-flowchart TD
-    RL["Reinforcement Learning"] --> MAB["MAB: one state, repeated choices"]
-    RL --> MDP["MDP: sequential states and actions"]
-    MDP --> B["Bellman equations"]
-    B --> DP["DP: known model, full expectation"]
-    MDP --> MC["MC: unknown model, complete sampled episodes"]
-    MDP --> TD["TD: unknown model, one-step samples"]
-    MC --> C["Prediction and control"]
-    TD --> BOOT["Bootstrapping"]
-```
-
-The most important conceptual progression is:
-
-`known model -> DP`, `unknown model + complete episode -> MC`,
-`unknown model + step-by-step update -> TD`.
+Do not spend the two days passively watching every recording. Use recordings
+only to resolve a specific point after consulting slides and textbook sections.
 
 ---
 
-# DAY 1: Saturday, June 13
+# Day 1: Foundations, Bandits, And MDP
 
-## 1:30 PM-1:50 PM: Setup and diagnostic
+## 1:30 PM-1:50 PM: Diagnostic And Setup
 
-- Make six blank sections in a notebook: RL, MAB, MDP, DP, MC, TD.
-- On a blank page, write everything currently remembered about each topic.
-- Mark each section red, yellow, or green.
-- Keep the professor's decks and this plan open.
-- Put the phone away for each 50-minute block.
+Create five notebook sections: RL, MAB, MDP, DP, MC.
 
-Output: a baseline showing what is actually weak.
+For each section, write what you remember without notes and mark it:
 
-## 1:50 PM-2:50 PM: Introduction to RL
+- Red: cannot explain
+- Yellow: recognize but cannot solve
+- Green: can explain and calculate
+
+## 1:50 PM-3:00 PM: Introduction To RL
+
+Textbook: Sections 1.1-1.4.
 
 Learn:
 
-- Agent, environment, state, action, reward
-- Policy, value function, action-value function, model
-- Agent-environment interaction loop
-- Immediate reward versus long-term return
-- Episodic versus continuing tasks
-- Prediction versus control
-- Exploration versus exploitation
+- what makes a problem reinforcement learning
+- interaction, trial and error, and evaluative feedback
+- delayed consequences
+- agent, environment, action, state, reward, and policy
+- differences from supervised and unsupervised learning
+- applications: games, robotics, recommendations, traffic, healthcare
 
-Visual task: redraw the food-delivery loop and label
-`S_t, A_t, R_(t+1), S_(t+1)`.
+Visual task:
 
-Core formulas:
+```mermaid
+flowchart LR
+    S["State S_t"] --> A["Agent selects A_t"]
+    A --> E["Environment"]
+    E --> R["Reward R_(t+1)"]
+    E --> S2["Next state S_(t+1)"]
+    S2 --> A
+```
+
+Mastery check:
+
+1. Define RL in your own words.
+2. Classify three scenarios as RL or non-RL and justify them.
+3. Identify the agent, actions, environment, and reward in two applications.
+
+## 3:10 PM-5:20 PM: MAB Foundations
+
+Textbook: Sections 2.1-2.4.
+
+Learn:
+
+- k-armed bandit definition and applications
+- true action value `q_*(a)` versus estimate `Q_t(a)`
+- greedy and epsilon-greedy selection
+- 10-armed testbed
+- sample-average action values
+- incremental implementation
+
+Core expressions:
 
 ```text
-Return:
+q_*(a) = E[R_t | A_t=a]
+
+Q_(n+1) = Q_n + (1/n)[R_n - Q_n]
+
+P(select unique greedy action)
+= (1 - epsilon) + epsilon/k
+```
+
+Practice:
+
+- Perform four action-value updates by hand.
+- Calculate the probability of selecting the greedy action for different `k`
+  and `epsilon`.
+- Explain the axes and behavior of average-reward and optimal-action graphs in
+  the 10-armed testbed.
+- Use the **Bandit Lab** in `DRL_VISUAL_LAB.html`.
+
+## 5:20 PM-6:00 PM: Meal And Walk
+
+## 6:00 PM-7:45 PM: Advanced Bandit Methods
+
+Textbook: Sections 2.5-2.7 and 2.9.
+
+Learn:
+
+- tracking non-stationary action values
+- constant step size versus sample average
+- optimistic initial values
+- UCB action selection
+- associative search
+
+Core expression:
+
+```text
+A_t = argmax_a [Q_t(a) + c sqrt(ln(t) / N_t(a))]
+```
+
+Key distinctions:
+
+- Sample average remembers all past rewards equally.
+- Constant `alpha` gives more weight to recent rewards.
+- Optimistic initialization encourages early exploration but its effect fades.
+- UCB combines current value and uncertainty.
+- Associative search uses context to select different actions in different
+  situations; ordinary bandits have one repeated situation.
+
+Practice:
+
+- Calculate UCB scores for three actions.
+- Explain what happens when `c` increases.
+- Convert a restaurant bandit into associative search by adding lunch/dinner
+  or location context.
+
+## 7:45 PM-8:25 PM: Dinner
+
+## 8:25 PM-10:45 PM: Finite MDP
+
+Textbook: Sections 3.1-3.8.
+
+Learn:
+
+- agent-environment interface
+- goals and reward hypothesis
+- episodic and continuing tasks
+- returns and discount factor
+- policies
+- state and action values
+- transition dynamics
+- optimal values and optimal policies
+- optimality and approximation
+
+Core expressions:
+
+```text
 G_t = R_(t+1) + gamma R_(t+2) + gamma^2 R_(t+3) + ...
 
-State value:
-v_pi(s) = E_pi[G_t | S_t = s]
+v_pi(s) = E_pi[G_t | S_t=s]
 
-Action value:
-q_pi(s,a) = E_pi[G_t | S_t = s, A_t = a]
+q_pi(s,a) = E_pi[G_t | S_t=s, A_t=a]
 ```
 
-Real examples:
+Practice:
 
-- Chess: sparse terminal reward
-- Robot navigation: negative reward per step, positive goal reward
-- Recommendations: click or purchase reward
-- Delivery rider: income minus travel cost
+- Formulate a food-delivery problem as an MDP.
+- Calculate three discounted returns.
+- Distinguish `v_pi`, `q_pi`, `v_*`, and `q_*`.
+- Perform one Bellman expectation and one Bellman optimality backup.
+- Explain why exact optimality may need approximation in a large state space.
 
-Mastery check:
+## 10:55 PM-11:25 PM: Day 1 Recall
 
-1. Explain RL without using the words "machine learning."
-2. Distinguish reward, return, value, and policy.
-3. Give one episodic and one continuing task.
-4. Explain why maximizing the next reward may produce a bad policy.
+Without notes:
 
-## 3:00 PM-5:10 PM: MDP framework
+- Define RL.
+- Draw the agent-environment loop.
+- Write the bandit incremental update and UCB expression.
+- Explain associative versus non-associative bandits.
+- Write the MDP return, state-value, and action-value expressions.
+
+Correct missing pieces in another color, then sleep for at least seven hours.
+
+---
+
+# Day 2: Dynamic Programming And On-Policy Monte Carlo
+
+## 7:30 AM-8:00 AM: Retrieval Warm-Up
+
+Reconstruct the Day 1 formula sheet without notes. Spend more time retrieving
+than rereading.
+
+## 8:00 AM-10:40 AM: Policy Evaluation And Improvement
+
+Textbook: Sections 4.1-4.2, aligned with slides/notes.
 
 Learn:
 
-- Markov property
-- MDP tuple `(S, A, P, R, gamma)`
-- Transition probability and expected reward
-- Trajectory and episode
-- Terminal state
-- Discount factor
-- State-value and action-value functions
-- Bellman expectation equation
-- Bellman optimality equation
+- why DP requires a complete model
+- iterative policy evaluation
+- synchronous sweeps
+- policy improvement
+- greedy policy construction
 
-Visual task: draw a 3-state delivery map:
+Core update:
 
 ```text
-[Restaurant] --deliver--> [Customer] --return--> [Restaurant]
-      |                         |
-   recharge                  traffic
-      v                         v
- [Charging] <-------------- [Delayed]
+V_(k+1)(s) =
+sum_a pi(a|s) sum_(s',r) p(s',r|s,a)
+[r + gamma V_k(s')]
 ```
 
-Assign probabilities and rewards to at least four arrows.
+Practice:
 
-Core formulas:
+- Perform two evaluation sweeps on a two-state MDP.
+- Calculate every action value used for policy improvement.
+- Improve the policy greedily.
+- Use **Bellman + DP** in the visual lab.
 
-```text
-Bellman expectation for a fixed policy:
-v_pi(s) = sum_a pi(a|s) sum_(s',r) p(s',r|s,a)
-          [r + gamma v_pi(s')]
+## 10:50 AM-12:50 PM: Policy Iteration And Value Iteration
 
-Bellman optimality:
-v_*(s) = max_a sum_(s',r) p(s',r|s,a)
-         [r + gamma v_*(s')]
-
-Connection:
-v_pi(s) = sum_a pi(a|s) q_pi(s,a)
-```
-
-Hand-worked numerical:
-
-- Create two non-terminal states and one terminal state.
-- Use `gamma = 0.9`.
-- Give each action two possible next states.
-- Calculate one Bellman backup by hand.
-- Repeat after changing one transition probability.
-
-Mastery check:
-
-1. State the Markov property in plain language.
-2. Name and explain all five components of an MDP.
-3. Explain what changes when `gamma = 0`, `gamma` is near 1, or the task is
-   episodic.
-4. Starting from the definition of return, explain the intuition behind the
-   Bellman equation.
-5. Distinguish `v_pi`, `q_pi`, `v_*`, and `q_*`.
-
-## 5:10 PM-5:50 PM: Meal and walk
-
-No screen and no lecture. Let the MDP material settle.
-
-## 5:50 PM-8:00 PM: Dynamic Programming
+Textbook: Sections 4.3-4.4.
 
 Learn:
 
-- DP requires a complete environment model
-- Iterative policy evaluation
-- Policy improvement
-- Policy iteration
-- Value iteration
-- Synchronous sweeps and convergence intuition
-- Prediction versus control in DP
+- complete policy-iteration cycle
+- policy stability
+- value iteration as truncated evaluation plus improvement
+- convergence and stopping threshold
 
-Algorithm pictures:
+Core update:
 
-```mermaid
-flowchart LR
-    P["Initial policy"] --> E["Policy evaluation"]
-    E --> I["Greedy policy improvement"]
-    I --> C{"Policy stable?"}
-    C -- No --> E
-    C -- Yes --> O["Optimal policy"]
+```text
+V_(k+1)(s) =
+max_a sum_(s',r) p(s',r|s,a)
+[r + gamma V_k(s')]
 ```
 
-```mermaid
-flowchart LR
-    V["Initial V(s)"] --> B["Optimality backup with max"]
-    B --> D{"Values stable?"}
-    D -- No --> B
-    D -- Yes --> G["Extract greedy policy"]
-```
+Comparison:
+
+| Method | Evaluation | Improvement | Stop |
+|---|---|---|---|
+| Policy iteration | Evaluate current policy | Separate greedy step | Policy stable |
+| Value iteration | One optimality backup | Max inside update | Value change small |
+
+## 12:50 PM-1:35 PM: Lunch
+
+## 1:35 PM-2:50 PM: Asynchronous DP, GPI, And Efficiency
+
+Textbook: Sections 4.5-4.7.
+
+Learn:
+
+- synchronous versus asynchronous updates
+- in-place and prioritized update intuition
+- Generalized Policy Iteration
+- interaction between evaluation and improvement
+- computational cost and curse of dimensionality
+- why DP is useful conceptually but difficult for very large MDPs
+
+Scenario practice:
+
+- Decide whether an update schedule is synchronous or asynchronous.
+- Explain how value iteration fits GPI.
+- Discuss the memory and computation needed for a large state space.
+
+## 3:00 PM-5:10 PM: Monte Carlo Prediction
+
+Textbook: Chapter 5, on-policy portion only.
+
+Learn:
+
+- learning without a model from complete episodes
+- return as the MC target
+- first-visit MC prediction
+- every-visit comparison
+- incremental/sample-average estimation
 
 Core updates:
 
 ```text
-Policy evaluation:
-V_(k+1)(s) = sum_a pi(a|s) sum_(s',r) p(s',r|s,a)
-             [r + gamma V_k(s')]
+G <- gamma G + R_(t+1)
 
-Value iteration:
-V_(k+1)(s) = max_a sum_(s',r) p(s',r|s,a)
-             [r + gamma V_k(s')]
+V(S_t) <- V(S_t) + [1/N(S_t)][G - V(S_t)]
 ```
 
-Hand-worked numerical:
+Practice:
 
-- Use the small MDP created in the previous block.
-- Start every non-terminal value at zero.
-- Perform two complete policy-evaluation sweeps.
-- Improve the policy greedily.
-- Perform two value-iteration sweeps.
-- Compare the selected action after each sweep.
-- Open `DRL_VISUAL_LAB.html`, select **Bellman + DP**, and repeat the sweeps
-  while changing `gamma` and the fixed policy.
+- Calculate returns backward through an episode.
+- Calculate first-visit and every-visit estimates for a repeated state.
+- Explain why MC does not bootstrap and waits for episode completion.
 
-Essential comparison:
+## 5:10 PM-5:35 PM: Break
 
-| Method | Evaluation | Improvement | Stops when |
-|---|---|---|---|
-| Policy iteration | Evaluate current policy, often to convergence | Greedy update | Policy is stable |
-| Value iteration | One optimality backup per sweep | Max is inside update | Values change below threshold |
-
-Mastery check:
-
-1. Why is DP called model-based?
-2. Distinguish policy evaluation, policy improvement, and control.
-3. Trace one policy-iteration cycle.
-4. Explain why value iteration combines evaluation and improvement.
-5. Solve one two-state update without looking at formulas.
-
-## 8:00 PM-8:40 PM: Dinner
-
-## 8:40 PM-10:50 PM: MAB foundations
-
-Use:
-
-- `Materials/DRL #6- Multi-Armed Bandits.pptx`
-- `Materials/Complete_EnE.ipynb`
+## 5:35 PM-7:15 PM: MC Estimation Of Action Values
 
 Learn:
 
-- A bandit is a one-state decision problem
-- True action value `q_*(a)` versus estimate `Q_t(a)`
-- Greedy, random, and epsilon-greedy selection
-- Exploration-exploitation dilemma
-- Sample-average action values
-- Incremental update
-- Stationary versus non-stationary rewards
-- Constant step size versus sample-average step size
-
-Real example:
-
-An app must repeatedly select one of four advertisements. Each ad has an
-unknown click probability. Exploitation displays the currently best ad;
-exploration gathers information about uncertain ads.
-
-Core formulas:
-
-```text
-True action value:
-q_*(a) = E[R_t | A_t = a]
-
-Sample estimate:
-Q_t(a) = sum of rewards from action a / number of times action a was chosen
-
-Incremental update:
-Q_(n+1) = Q_n + alpha_n [R_n - Q_n]
-
-For sample average:
-alpha_n = 1/n
-
-For non-stationary rewards:
-alpha_n = a small constant
-```
-
-Important epsilon-greedy probability:
-
-```text
-With k actions and one unique greedy action:
-P(select greedy action) = (1 - epsilon) + epsilon/k
-
-Example from the professor's slides:
-k = 2, epsilon = 0.5
-P(greedy action) = 0.5 + 0.5/2 = 0.75
-```
-
-Visual lab:
-
-1. Open `DRL_VISUAL_LAB.html` and select **Bandit Lab**.
-2. Run pure exploration, pure exploitation, and epsilon-greedy.
-3. Inspect cumulative reward, average reward, and arm-selection counts.
-4. Change `epsilon` from `0.1` to `0`, `0.5`, and `1.0`.
-5. Predict each result before running it.
-6. Use `Complete_EnE.ipynb` later if its Python dependencies are available.
-
-Mastery check:
-
-1. Why can a greedy agent permanently choose a bad arm?
-2. Why is pure random selection also poor?
-3. Calculate four incremental action-value updates by hand.
-4. Calculate the probability of selecting the greedy action for arbitrary
-   `epsilon` and `k`.
-5. Explain why constant `alpha` is useful in a non-stationary problem.
-
-## 11:00 PM-11:30 PM: Day 1 closed-book recall
-
-On one blank sheet:
-
-- Draw the RL loop.
-- Write the MDP tuple.
-- Write Bellman expectation and optimality equations.
-- Write policy-evaluation and value-iteration updates.
-- Write the incremental bandit update.
-- State the difference among DP, MC, and TD in one sentence each.
-
-Circle every missing part. These circles become the first review items on
-Day 2. Stop by 11:30 PM and sleep for at least seven hours.
-
----
-
-# DAY 2: Sunday, June 14
-
-## 7:30 AM-8:00 AM: Retrieval warm-up
-
-- Recreate the Day 1 formula sheet without notes.
-- Correct it in a different color.
-- Spend at most ten minutes rereading; use the remaining time to retrieve.
-
-## 8:00 AM-10:10 AM: MAB advanced strategies and numericals
-
-Learn:
-
-- Decaying epsilon
-- Optimistic initial values
-- Upper Confidence Bound (UCB)
-- Softmax action selection and temperature
-- Gradient bandit intuition
-- Basic Thompson-sampling intuition only after the above topics
-
-Core formulas:
-
-```text
-UCB:
-A_t = argmax_a [Q_t(a) + c sqrt(ln(t) / N_t(a))]
-
-Softmax:
-P(A_t = a) = exp(H_t(a)/tau) / sum_b exp(H_t(b)/tau)
-```
-
-Interpretation:
-
-- UCB value estimate = exploitation term + uncertainty bonus.
-- Larger `c` creates more exploration.
-- High softmax temperature creates a flatter, more exploratory distribution.
-- Low temperature makes selection close to greedy.
-- Optimistic initial values force early exploration but are weak for
-  non-stationary tasks because the initial optimism eventually disappears.
-
-Visual lab:
-
-1. In `DRL_VISUAL_LAB.html`, compare epsilon-greedy, greedy, random, and UCB.
-2. Change UCB `c` to `0.1`, `1`, and `5`.
-3. Switch among the clear-winner, close-arms, and early-trap environments.
-4. Use `Complete_EnE.ipynb` for optimistic values and softmax if its Python
-   dependencies are available.
-5. Use `DRL_MAB_Codes (1).ipynb` for cumulative regret if its dependencies
-   are available.
-6. Predict every curve before running it.
-
-Hand-worked numerical:
-
-- Given three arms with specified `Q`, `N`, `t`, and `c`, compute all UCB
-  scores and select the action.
-- Given three preferences and a temperature, calculate softmax
-  probabilities.
-
-Mastery check:
-
-1. Explain every term in UCB.
-2. Compare epsilon-greedy and UCB.
-3. Explain the role of temperature.
-4. Explain optimistic initialization and its limitation.
-5. Choose a strategy for stationary and non-stationary ad clicks and justify
-   the choice.
-
-## 10:20 AM-12:40 PM: Monte Carlo prediction
-
-Use `Materials/DRL #6-7 - Monte Carlo Methods (2).pptx`.
-
-Learn:
-
-- MC is model-free and sample-based
-- MC waits for complete episodes
-- Return from time `t`
-- First-visit versus every-visit MC
-- Policy evaluation/prediction
-- Incremental MC
-- Sample-average and constant-step updates
-
-Core formulas:
-
-```text
-Finite episodic return:
-G_t = R_(t+1) + gamma R_(t+2) + ... +
-      gamma^(T-t-1) R_T
-
-MC sample-average update:
-V(S_t) <- V(S_t) + [1/N(S_t)] [G_t - V(S_t)]
-
-Constant-step incremental MC:
-V(S_t) <- V(S_t) + alpha [G_t - V(S_t)]
-```
-
-Visual example:
-
-Imagine complete delivery shifts:
-
-```text
-Episode 1: Restaurant -> Customer -> Charging -> Terminal
-Episode 2: Restaurant -> Traffic  -> Customer -> Terminal
-Episode 3: Restaurant -> Customer -> Terminal
-```
-
-For each occurrence of a state, move backward from terminal and calculate
-its return. Average the observed returns.
-
-Hand-worked numerical:
-
-- Reproduce the professor's first-visit/every-visit example for states A and
-  B.
-- Create an episode in which A occurs three times.
-- Calculate first-visit `V(A)`.
-- Calculate every-visit `V(A)`.
-- Repeat with `gamma = 0.9`.
-
-Mastery check:
-
-1. Why does MC not need transition probabilities?
-2. Why must basic MC wait until the episode ends?
-3. Distinguish first-visit and every-visit MC.
-4. Perform a backward return calculation without notes.
-5. Explain incremental MC in one formula and one sentence.
-
-## 12:40 PM-1:25 PM: Lunch and rest
-
-## 1:25 PM-3:25 PM: Monte Carlo control
-
-Learn:
-
-- Prediction estimates values for a fixed policy
-- Control finds an improved or optimal policy
-- Estimating `q_pi(s,a)` is more useful for model-free control
-- Exploration starts or epsilon-soft policies ensure actions are sampled
-- Generalized Policy Iteration idea: evaluation plus improvement
-- On-policy versus off-policy definitions
-- Importance sampling purpose, at a basic level
-
-Control loop:
-
-```mermaid
-flowchart LR
-    P["Generate episode using policy"] --> Q["Estimate Q(s,a) from returns"]
-    Q --> I["Make policy epsilon-greedy with respect to Q"]
-    I --> P
-```
-
-Key exam sentence:
-
-`MC prediction evaluates a given policy; MC control repeatedly evaluates and
-improves the policy while maintaining exploration.`
-
-For off-policy MC:
-
-- Behavior policy generates data.
-- Target policy is the policy being evaluated or improved.
-- Importance sampling corrects for the difference between their trajectory
-  probabilities.
-- Ordinary importance sampling is unbiased but can have high variance.
-- Weighted importance sampling is initially biased but usually has bounded,
-  lower variance.
-
-Mastery check:
-
-1. Distinguish prediction and control.
-2. Why estimate action values instead of only state values in model-free
-   control?
-3. Why is exploration necessary for MC control?
-4. Distinguish on-policy and off-policy learning.
-5. Explain the purpose, not the proof, of importance sampling.
-
-## 3:35 PM-5:35 PM: Temporal-Difference learning
-
-Learn:
-
-- TD learns directly from experience
-- TD updates after each transition
-- TD target
-- TD error
-- Bootstrapping
-- Bias-variance intuition
-- TD(0) prediction
-- Relationship among DP, MC, and TD
-
-Core formulas:
-
-```text
-TD target:
-R_(t+1) + gamma V(S_(t+1))
-
-TD error:
-delta_t = R_(t+1) + gamma V(S_(t+1)) - V(S_t)
-
-TD(0) update:
-V(S_t) <- V(S_t) + alpha delta_t
-```
-
-Visual comparison:
-
-```text
-MC target:  complete observed return
-            R1 + gamma R2 + gamma^2 R3 + ... + terminal
-
-TD target:  one observed reward + estimated next-state value
-            R1 + gamma V(next state)
-```
-
-Real example:
-
-- MC waits until the delivery shift finishes to judge the starting state.
-- TD updates the starting state immediately after seeing the next location
-  and its current estimated value.
-
-Hand-worked numerical:
-
-- Given `V(S_t)=4`, `R_(t+1)=2`, `V(S_(t+1))=5`, `gamma=0.9`,
-  and `alpha=0.1`, calculate the TD target, TD error, and updated value.
-- Repeat for a terminal next state, where its value is zero.
-- Compare the update with an MC return of 10.
-- Open `DRL_VISUAL_LAB.html`, select **MC vs TD**, and run one slow episode
-  before running 20 episodes.
-
-Mastery check:
-
-1. Define bootstrapping.
-2. Identify the TD target and TD error.
-3. Why can TD learn before an episode terminates?
-4. Why is TD usually lower variance but more biased than MC?
-5. Solve three TD(0) updates without notes.
-
-## 5:35 PM-6:00 PM: Break
-
-## 6:00 PM-7:15 PM: Master comparison and formula reconstruction
-
-Recreate this table from memory:
-
-| Property | DP | MC | TD |
-|---|---|---|---|
-| Needs model | Yes | No | No |
-| Uses samples | No, full expectation | Complete episode | One-step transition |
-| Bootstraps | Yes | No | Yes |
-| Update time | Planning sweeps | End of episode | Every step |
-| Works naturally for continuing tasks | With model | Basic MC: no | Yes |
-| Target | Expected backup | Actual sampled return | Reward + estimated next value |
-| Typical variance | Low | High | Lower than MC |
-| Typical bias | Depends on current estimates | Return target is unbiased | Bootstrapped target is biased |
-
-Then reconstruct these without notes:
-
-- Return
-- Bellman expectation equation
-- Bellman optimality equation
-- Sample-average incremental update
-- UCB
-- MC update
-- TD target, error, and update
+- `q_pi(s,a)` as expected return following a state-action pair
+- first visit to a state-action pair
+- maintaining counts and incremental averages
+- why action values enable model-free policy improvement
+- need for exploration
+
+Practice:
+
+- From three episodes, list all first-visit state-action returns.
+- Calculate `Q(s,a)` for every observed pair.
+- Explain why `V(s)` alone cannot choose the best action without a model.
 
 ## 7:15 PM-7:55 PM: Dinner
 
-## 7:55 PM-9:25 PM: Four-question timed mock
+## 7:55 PM-9:15 PM: On-Policy First-Visit MC Control
 
-Use 90 minutes. No notes for the first 70 minutes.
+Learn:
 
-### Question 1: RL and MDP
+- on-policy means the policy being improved also generates the episodes
+- epsilon-soft policy
+- first-visit action-value update
+- epsilon-greedy policy improvement
+- maintaining exploration while becoming greedy
 
-- Define the RL elements.
-- Formulate the delivery problem as an MDP.
-- Calculate a return.
-- Perform one Bellman expectation backup.
-- Distinguish `v_pi` and `q_pi`.
+For `m = |A(s)|` actions:
 
-### Question 2: MAB
+```text
+pi(a|s) =
+  1 - epsilon + epsilon/m,  if a is greedy
+  epsilon/m,                otherwise
+```
 
-- Update action values from a reward sequence.
-- Calculate epsilon-greedy selection probability.
-- Calculate a UCB action.
-- Compare epsilon-greedy, UCB, and optimistic initialization.
-- Explain stationary versus non-stationary updates.
+Algorithm:
 
-### Question 3: Dynamic Programming
+```text
+Initialize Q(s,a), counts, and an epsilon-soft policy
+Repeat:
+  Generate a complete episode using the current policy
+  Work backward to calculate returns
+  For each first-visited (s,a):
+    update Q(s,a) using the sampled return
+    improve pi(.|s) to epsilon-greedy with respect to Q
+```
 
-- Perform two policy-evaluation sweeps on a small MDP.
-- Improve the policy.
-- Perform one value-iteration sweep.
-- Compare policy iteration and value iteration.
+Use **On-Policy MC** in `DRL_VISUAL_LAB.html`. Predict the greedy action and
+policy probability before running each episode.
 
-### Question 4: MC and TD
+Mastery check:
 
-- Calculate first-visit and every-visit returns.
-- Perform an incremental MC update.
-- Perform two TD(0) updates.
-- Compare DP, MC, and TD.
-- Distinguish prediction and control.
+1. Distinguish MC prediction, action-value estimation, and control.
+2. Calculate epsilon-soft probabilities.
+3. Trace one complete first-visit control update.
+4. Explain why the algorithm continues exploring.
+5. Explain how the epsilon-soft policy both generates episodes and is improved.
 
-Mock marking:
+## 9:25 PM-10:40 PM: Five-Question Timed Mock
 
-- 40% numerical correctness
-- 25% correct formula with all terms identified
-- 20% conceptual explanation
-- 15% clean structure, diagrams, and comparison
+Use approximately 75 minutes: about 15 minutes per question.
 
-## 9:25 PM-10:25 PM: Error repair
+### Question 1: Introduction To RL
 
-For every mock error, write:
+- Definition, characteristics, applications, and scenario classification
+
+### Question 2: Multi-Armed Bandits
+
+- Incremental update, 10-armed testbed interpretation, UCB, non-stationarity,
+  optimistic values, or associative search
+
+### Question 3: Finite MDP
+
+- Return calculation, policy/value definitions, and Bellman backup
+
+### Question 4: Dynamic Programming
+
+- Policy/value iteration numerical plus asynchronous DP, GPI, or efficiency
+
+### Question 5: Monte Carlo
+
+- First-visit prediction, action-value estimation, and on-policy epsilon-soft
+  control
+
+Marking priorities:
+
+- 35% correct calculations
+- 25% expressions and algorithms
+- 25% conceptual/scenario reasoning
+- 15% structure, notation, and interpretation
+
+## 10:40 PM-11:10 PM: Error Repair And Final Sheet
+
+For every error, write:
 
 ```text
 Error:
-Why I made it:
+Why it happened:
 Correct rule:
 One new example:
 ```
 
-Redo every incorrect numerical from a blank page. Do not merely read the
-solution.
+Final sheet:
 
-## 10:25 PM-11:00 PM: Final one-page sheet
-
-The sheet should contain only:
-
-- RL loop and MDP tuple
-- Return, `v_pi`, and `q_pi`
-- Bellman expectation and optimality equations
-- Policy iteration versus value iteration
-- Incremental action-value update
-- Epsilon-greedy probability and UCB
-- MC first/every-visit distinction and update
-- TD target, error, and update
-- DP versus MC versus TD table
-
-Sleep by 11:00 PM. An extra hour of exhausted reading is worth less than
-being able to calculate cleanly in the exam.
+- RL loop and defining characteristics
+- Bandit update, epsilon-greedy probability, UCB, associative search
+- Return, `v_pi`, `q_pi`, optimal values
+- Policy evaluation and value iteration
+- Policy iteration, asynchronous DP, GPI, efficiency
+- MC first-visit prediction
+- MC action-value estimation
+- On-policy epsilon-soft control probabilities and algorithm
 
 ---
 
-# EXAM MORNING: Monday, June 15
+# Exam Morning
 
-Use 60-75 minutes only:
+Use 60-75 minutes:
 
-1. Rebuild the formula sheet from memory: 20 minutes.
-2. Solve one MAB update and one UCB selection: 15 minutes.
-3. Solve one Bellman backup: 10 minutes.
-4. Solve one MC return and one TD update: 15 minutes.
-5. Read the DP/MC/TD comparison once: 5 minutes.
+1. Rebuild formulas and algorithms from memory: 20 minutes.
+2. Solve one bandit/UCB problem: 10 minutes.
+3. Solve one return/Bellman backup: 10 minutes.
+4. Trace one DP update: 10 minutes.
+5. Solve one MC first-visit/action-value update: 15 minutes.
+6. Recite the on-policy MC control algorithm: 5 minutes.
 
-Do not start a new topic or watch a full lecture.
+Do not open TD or off-policy MC material.
 
-## Answer-writing strategy
-
-For every numerical answer:
-
-1. Write the formula.
-2. Substitute values clearly.
-3. Show intermediate values.
-4. Box the final answer.
-5. Add one sentence interpreting it.
-
-For every theory comparison:
-
-- Start with a one-line definition.
-- Use a table with three to five properties.
-- Add one real-world example.
-- State one advantage and one limitation.
-
-For every algorithm:
-
-- State input and required knowledge.
-- Write initialization.
-- Show the repeated update.
-- State the stopping condition.
-- State the output.
-
-## High-probability mistakes to avoid
+## High-Probability Mistakes
 
 - Confusing immediate reward with return
-- Forgetting the discount factor
-- Using `max` in policy evaluation instead of the policy probabilities
-- Forgetting that value iteration has `max` inside the backup
-- Updating an unselected bandit arm
-- Forgetting the random-selection contribution to the greedy action in
-  epsilon-greedy
-- Dividing by total steps instead of the number of times that action/state
-  was visited
+- Confusing true action value with its estimate
+- Forgetting random exploration can select the greedy action
+- Using sample averages for a changing problem without discussing recency
+- Ignoring context in associative search
+- Using `max` inside fixed-policy evaluation
+- Forgetting `max` inside value iteration
+- Confusing synchronous and asynchronous updates
 - Treating first-visit and every-visit MC as identical
-- Using the MC return as the TD target
-- Forgetting that a terminal state's value is zero
-- Saying MC bootstraps; basic MC does not bootstrap
-- Saying TD needs a model; TD is model-free
+- Estimating only `V(s)` when model-free action selection requires `Q(s,a)`
+- Making an epsilon-soft policy completely greedy
+- Describing behavior and target policies or importance sampling even though
+  they are outside the revised scope
 
-## Material priority
+## Readiness Checklist
 
-1. `DRL_VISUAL_LAB.html`
-2. `DRL #6-7 - Monte Carlo Methods (2).pptx`
-3. `DRL #6- Multi-Armed Bandits.pptx`
-4. `DRL #6- Multi-Armed Bandits_UCB (1).pptx`
-5. `Complete_EnE.ipynb` when Python dependencies are available
-6. `DRL_MAB_Codes (1).ipynb` when Python dependencies are available
-7. `Thompson-Sampling.pptx` only after the core MAB topics
-8. Recordings only for a specific unresolved concept
-
-## Final readiness test
-
-You are exam-ready when all of these are true:
-
-- I can draw the agent-environment loop from memory.
-- I can formulate a real problem as an MDP.
-- I can calculate a discounted return.
-- I can perform Bellman expectation and optimality backups.
-- I can trace policy iteration and value iteration.
-- I can perform incremental bandit updates.
-- I can calculate epsilon-greedy probability and UCB scores.
-- I can calculate first-visit and every-visit MC estimates.
-- I can explain MC prediction and MC control.
-- I can perform incremental MC and TD(0) updates.
-- I can reproduce the DP/MC/TD table without notes.
-- I can complete the four-question mock within 90 minutes.
+- I can explain RL and classify new scenarios.
+- I can interpret the 10-armed testbed.
+- I can perform incremental, constant-step, and UCB calculations.
+- I can explain optimistic values and associative search.
+- I can formulate a finite MDP and calculate returns.
+- I can distinguish policy, value, and optimal value functions.
+- I can solve policy evaluation and value iteration updates.
+- I can explain asynchronous DP, GPI, and DP efficiency.
+- I can calculate first-visit MC state and action values.
+- I can trace on-policy first-visit MC control for an epsilon-soft policy.
+- I can complete five questions in the available exam time.

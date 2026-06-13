@@ -42,16 +42,19 @@ chat. Use the evidence recorded in `STUDY_PROGRESS.md`.
 
 The confirmed core scope is:
 
-1. Introduction to Reinforcement Learning
-2. Multi-Armed Bandits
-3. Markov Decision Process framework
-4. Dynamic Programming
-5. Monte Carlo prediction, control, and incremental MC
-6. Temporal-Difference learning
+1. Introduction to RL: definition and applications
+2. MAB: k-armed bandits, action values, 10-armed testbed, incremental
+   implementation, non-stationarity, optimistic values, UCB, associative search
+3. Finite MDP: interface, rewards, returns, policies, values, optimal values,
+   and approximation
+4. DP: evaluation, improvement, policy/value iteration, asynchronous DP, GPI,
+   and efficiency
+5. MC: prediction, action-value estimation, and on-policy first-visit control
+   for epsilon-soft policies
 
-Do not prioritize MCTS, AlphaGo, deep policy gradients, or advanced
-importance-sampling proofs unless sample papers show they are required or the
-core topics are mastered.
+Off-policy MC, importance sampling, TD learning, MCTS, AlphaGo, deep policy
+gradients, and Distributed ML are out of scope unless the instructors issue a
+new explicit update.
 
 ## Project Artifacts
 

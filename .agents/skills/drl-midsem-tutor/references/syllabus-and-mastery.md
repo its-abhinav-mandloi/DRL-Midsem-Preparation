@@ -1,208 +1,212 @@
-# Syllabus And Mastery Map
+# Revised Syllabus And Mastery Map
 
-## 1. RL Fundamentals
+This map follows the instructor update dated June 13, 2026. Do not teach
+off-policy MC or TD as mid-semester material.
+
+## 1. Introduction To RL
+
+Textbook: Sutton and Barto Sections 1.1-1.4.
 
 Teach:
 
-- agent, environment, state, action, reward
-- policy, model, state value, action value
-- reward versus discounted return
-- episodic versus continuing tasks
-- prediction versus control
-- exploration versus exploitation
-
-Core calculations:
-
-- finite discounted return
-- effect of changing `gamma`
+- definition and distinguishing characteristics of RL
+- trial-and-error interaction and evaluative feedback
+- delayed consequences and sequential decision-making
+- examples and applications
+- relationship to supervised and unsupervised learning
+- agent, environment, state, action, reward, and policy at an intuitive level
 
 Mastery evidence:
 
+- classify scenarios as RL or non-RL with justification
 - draw and explain the agent-environment loop
-- distinguish reward, return, policy, and value
-- independently calculate a discounted return
+- provide two applications and identify their reward signals
 
-## 2. MDP And Bellman Equations
+## 2. Multi-Armed Bandits
+
+Textbook: Sections 2.1-2.7 and 2.9.
 
 Teach:
 
-- Markov property
-- tuple `(S, A, P, R, gamma)`
-- trajectory, episode, terminal state
-- `v_pi(s)`, `q_pi(s,a)`, `v_*(s)`, `q_*(s,a)`
-- Bellman expectation and optimality equations
+- k-armed bandit and applications
+- true action value `q_*(a)` and estimate `Q_t(a)`
+- greedy and epsilon-greedy action selection
+- 10-armed testbed and performance graphs
+- sample-average and incremental implementation
+- tracking non-stationary problems with constant step size
+- optimistic initial values
+- UCB action selection
+- associative search and contextual information
 
-Core calculations:
+Core expressions:
+
+```text
+Q_(n+1) = Q_n + alpha_n [R_n - Q_n]
+
+P(unique greedy action under epsilon-greedy)
+= (1 - epsilon) + epsilon/k
+
+A_t = argmax_a [Q_t(a) + c sqrt(ln(t) / N_t(a))]
+```
+
+Mastery evidence:
+
+- perform incremental updates independently
+- interpret average reward and optimal-action graphs
+- distinguish sample-average and constant-step updates
+- compute UCB scores
+- explain why associative search differs from a single non-associative bandit
+
+## 3. Finite MDP
+
+Textbook: Sections 3.1-3.8.
+
+Teach:
+
+- agent-environment interface
+- goals and reward hypothesis
+- returns, discounting, episodes, and continuing tasks
+- policies and state/action-value functions
+- transition dynamics
+- Bellman expectation equations
+- optimal policies and optimal value functions
+- Bellman optimality equations
+- optimality and approximation
+
+Core expressions:
+
+```text
+G_t = R_(t+1) + gamma R_(t+2) + ...
+
+v_pi(s) = E_pi[G_t | S_t=s]
+
+q_pi(s,a) = E_pi[G_t | S_t=s, A_t=a]
+```
+
+Mastery evidence:
 
 - formulate a practical problem as an MDP
-- one Bellman expectation backup
-- one Bellman optimality backup
+- calculate episodic and discounted returns
+- distinguish `v_pi`, `q_pi`, `v_*`, and `q_*`
+- solve Bellman expectation and optimality backups
+- explain why exact optimality may require approximation in large problems
 
-Mastery evidence:
+## 4. Dynamic Programming
 
-- explain all MDP components
-- distinguish expectation from maximization
-- solve a stochastic two-state backup independently
-
-## 3. Dynamic Programming
+Textbook: Sections 4.1-4.7. Align notation and emphasis with lecture
+slides/notes.
 
 Teach:
 
-- known-model assumption
 - iterative policy evaluation
-- policy improvement theorem intuition
+- policy improvement
 - policy iteration
 - value iteration
-- stopping conditions and convergence intuition
+- asynchronous DP and update-order choices
+- Generalized Policy Iteration
+- efficiency and computational limitations of DP
 
 Core calculations:
 
 - two policy-evaluation sweeps
-- one greedy improvement
+- one greedy policy improvement
 - two value-iteration sweeps
+- compare synchronous and asynchronous updates
 
 Mastery evidence:
 
-- trace both algorithms
-- reconstruct their update equations
-- compare policy iteration and value iteration
+- reconstruct policy evaluation and value iteration equations
+- trace policy iteration and value iteration
+- explain GPI as interacting evaluation and improvement processes
+- explain why DP becomes expensive as state/action spaces grow
 
-## 4. MAB Foundations
+## 5. Monte Carlo Prediction
+
+Textbook: Chapter 5, restricted to the instructor-listed on-policy material.
 
 Teach:
 
-- one-state decision problem
-- true action value versus estimate
-- greedy, random, epsilon-greedy
-- sample-average estimate
-- incremental update
-- stationary versus non-stationary rewards
-- sample-average versus constant step size
-
-Core calculations:
-
-- incremental action-value updates
-- probability of selecting the greedy action:
-  `(1 - epsilon) + epsilon/k`
+- learning from complete sampled episodes without a model
+- returns as targets
+- first-visit MC prediction
+- every-visit MC as a useful comparison
+- incremental/sample-average estimation
 
 Mastery evidence:
 
-- explain exploration-exploitation
-- calculate updates and selection probability independently
-- choose a suitable step size for stationary and non-stationary cases
+- calculate returns backward from termination
+- compute first-visit state-value estimates
+- distinguish first-visit and every-visit estimation
+- explain why basic MC requires complete episodes and does not bootstrap
 
-## 5. Advanced MAB Methods
+## 6. MC Estimation Of Action Values
 
 Teach:
 
-- decaying epsilon
-- optimistic initial values
-- UCB and uncertainty bonus
-- softmax and temperature
-- gradient-bandit intuition
-- Thompson sampling only after core methods
-
-Core calculations:
-
-- UCB scores and action choice
-- softmax probabilities
+- estimating `q_pi(s,a)` from returns following state-action pairs
+- why action values are necessary for model-free control
+- first-visit treatment of state-action pairs
+- maintaining returns/counts or incremental averages
+- need for adequate exploration
 
 Mastery evidence:
 
-- explain every UCB term
-- explain high versus low temperature
-- compare methods by exploration mechanism and limitations
+- calculate `Q(s,a)` from multiple episodes
+- distinguish state-value and action-value estimation
+- explain why `V(s)` alone cannot select an action without a model
 
-## 6. Monte Carlo Prediction
+## 7. On-Policy First-Visit MC Control
 
-Teach:
+Teach only:
 
-- model-free learning from complete episodes
-- finite return
-- first-visit versus every-visit MC
-- prediction or policy evaluation
-- sample-average and incremental MC
+- the same policy generates episodes and is improved
+- epsilon-soft and epsilon-greedy policies
+- first-visit MC action-value updates
+- policy improvement toward epsilon-greedy with respect to `Q`
+- exploration-exploitation role of epsilon
 
-Core calculations:
+For `|A(s)|` available actions:
 
-- backward return calculation
-- first-visit and every-visit values
-- incremental update
+```text
+pi(a|s) =
+  1 - epsilon + epsilon/|A(s)|,  if a is greedy
+  epsilon/|A(s)|,                otherwise
+```
 
-Mastery evidence:
+Control loop:
 
-- calculate both visit variants independently
-- explain why MC waits for termination
-- explain why basic MC does not bootstrap
-
-## 7. Monte Carlo Control
-
-Teach:
-
-- prediction versus control
-- estimating `q_pi(s,a)`
-- policy evaluation plus improvement
-- exploring starts and epsilon-soft policies
-- on-policy versus off-policy
-- purpose of importance sampling
-
-Core calculations:
-
-- update action values from an episode
-- make a policy epsilon-greedy with respect to `Q`
+```text
+Generate episode using current epsilon-soft policy
+-> estimate first-visit Q(s,a) from complete returns
+-> make the same policy epsilon-greedy with respect to Q
+-> repeat
+```
 
 Mastery evidence:
 
-- explain why action values are needed without a model
-- trace the MC control loop
-- distinguish behavior and target policies
+- trace one full episode update
+- calculate epsilon-soft action probabilities
+- improve a policy from a supplied Q table
+- explain why exploration is maintained
+- distinguish prediction, action-value estimation, and control
 
-## 8. Temporal-Difference Learning
+## Excluded Material
 
-Teach:
+Do not include in mid-semester lessons, quizzes, or mocks:
 
-- online sample-based update
-- TD target and TD error
-- bootstrapping
-- TD(0) prediction
-- bias and variance intuition
-- terminal next-state value
+- off-policy prediction or control
+- behavior/target policy distinction for off-policy learning
+- ordinary or weighted importance sampling
+- TD prediction
+- SARSA, Q-learning, or other TD control methods
 
-Core calculation:
-
-`V(S_t) <- V(S_t) + alpha[R_(t+1) + gamma V(S_(t+1)) - V(S_t)]`
-
-Mastery evidence:
-
-- independently calculate target, error, and updated value
-- explain bootstrapping
-- compare TD with MC
-
-## 9. DP Versus MC Versus TD
-
-The learner must reproduce this comparison from memory:
-
-| Property | DP | MC | TD |
-|---|---|---|---|
-| Needs model | Yes | No | No |
-| Data | Full expectation | Complete episode | One-step sample |
-| Bootstraps | Yes | No | Yes |
-| Update timing | Planning sweep | Episode end | Every step |
-| Target | Expected backup | Sampled return | Reward plus next estimate |
-| Continuing tasks | With model | Basic MC is unsuitable | Natural fit |
-
-Mastery evidence:
-
-- rebuild the table without notes
-- identify the method from a scenario
-- explain target, update timing, model need, and bootstrapping
-
-## 10. Exam Readiness
+## Exam Readiness
 
 Require:
 
-- formula sheet reconstructed from memory
-- at least two numericals per major topic
-- four-question timed mock
+- formula and algorithm sheet reconstructed from memory
+- conceptual scenario questions beyond copied slide examples
+- at least two numericals for MAB, MDP/DP, and MC
+- one five-question timed mock reflecting about 6% per question
 - error log with corrected examples
 - at least 80% on the final closed-book mastery test

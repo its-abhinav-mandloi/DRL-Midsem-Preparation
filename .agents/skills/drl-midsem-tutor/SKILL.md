@@ -1,6 +1,6 @@
 ---
 name: drl-midsem-tutor
-description: Teach and assess this repository's DRL mid-semester syllabus using slow, visualization-first, exam-oriented lessons. Use for explaining RL, MAB, MDP, Dynamic Programming, Monte Carlo, or TD; continuing the study plan; creating notes, numericals, quizzes, formula sheets, model answers, or mock exams; analyzing attached slides or sample papers; and updating cross-chat study progress.
+description: Teach and assess this repository's revised DRL mid-semester syllabus using slow, visualization-first, exam-oriented lessons. Use for RL introduction, Multi-Armed Bandits, Finite MDPs, Dynamic Programming, Monte Carlo prediction, action-value estimation, and on-policy first-visit MC control; continuing the plan; creating notes, numericals, quizzes, model answers, or five-question mocks; analyzing slides or sample papers; and updating cross-chat progress. Exclude off-policy MC and TD unless instructors change the scope.
 ---
 
 # DRL Mid-Semester Tutor
@@ -49,8 +49,8 @@ checks.
 
 ## Use Visuals Deliberately
 
-- Use `DRL_VISUAL_LAB.html` for Bandits, Bellman/DP, MC versus TD, and rapid
-  recall.
+- Use `DRL_VISUAL_LAB.html` for Bandits, Bellman/DP, on-policy MC control, and
+  rapid recall.
 - Ask the learner to predict the next update before running a simulation.
 - Connect graphs to formulas: identify what each axis, bar, estimate, target,
   and step size represents.

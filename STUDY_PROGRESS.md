@@ -7,51 +7,62 @@ Last updated: June 13, 2026
 - **Not started:** no assessed teaching session
 - **Learning:** explanation or guided practice is in progress
 - **Practiced:** learner completed questions with some help
-- **Mastered:** learner achieved at least 80% on closed-book recall and solved
-  the core numerical independently
-- **Needs review:** previously learned but errors appeared during revision
+- **Mastered:** at least 80% closed-book recall plus an independently solved
+  core numerical or scenario application
+- **Needs review:** errors appeared after earlier successful practice
 
 ## Current Focus
 
-- Next lesson: Lesson 1, RL fundamentals
-- Next action: complete the diagnostic, learn the agent-environment loop, and
-  calculate discounted returns
+- Next lesson: RL definition, characteristics, and applications
+- Textbook reading: Sutton and Barto Sections 1.1-1.4
+- Next action: complete a diagnostic, learn the agent-environment idea, and
+  classify practical problems as RL or non-RL
 - Exam date: assumed June 15, 2026; awaiting confirmation
 
 ## Topic Tracker
 
-| Lesson | Topic | Status | Confidence | Evidence | Next action |
-|---|---|---:|---:|---|---|
-| 1 | RL fundamentals | Not started | 0/5 | None | Diagnostic and core definitions |
-| 2 | MDP and Bellman equations | Not started | 0/5 | None | Formulate a practical MDP |
-| 3 | Dynamic Programming | Not started | 0/5 | None | Policy evaluation and value iteration sweeps |
-| 4 | MAB foundations | Not started | 0/5 | None | Incremental update and epsilon-greedy |
-| 5 | Advanced MAB methods | Not started | 0/5 | None | UCB, softmax, optimistic initialization |
-| 6 | Monte Carlo prediction | Not started | 0/5 | None | First-visit and every-visit calculations |
-| 7 | Monte Carlo control | Not started | 0/5 | None | Prediction/control and policy improvement |
-| 8 | Temporal-Difference learning | Not started | 0/5 | None | TD target, error, and TD(0) updates |
-| 9 | DP vs MC vs TD revision | Not started | 0/5 | None | Reconstruct comparison table |
-| 10 | Timed mock and repair | Not started | 0/5 | None | Four-question mock |
+| Lesson | Topic | TB section | Status | Confidence | Evidence | Next action |
+|---|---|---|---:|---:|---|---|
+| 1 | RL definition and applications | 1.1-1.4 | Not started | 0/5 | None | Diagnostic and applications |
+| 2 | k-armed bandits, action values, testbed | 2.1-2.3 | Not started | 0/5 | None | Action-value and testbed numericals |
+| 3 | Incremental and non-stationary bandits | 2.4-2.5 | Not started | 0/5 | None | Sample-average versus constant step size |
+| 4 | Optimistic values and UCB | 2.6-2.7 | Not started | 0/5 | None | UCB calculation and comparison |
+| 5 | Associative search | 2.9 | Not started | 0/5 | None | Contextual scenario classification |
+| 6 | Finite MDP interface, rewards, returns | 3.1-3.3 | Not started | 0/5 | None | Formulate an MDP and calculate returns |
+| 7 | Policies and value functions | 3.4-3.6 | Not started | 0/5 | None | Bellman expectation backup |
+| 8 | Optimal values and approximation | 3.7-3.8 | Not started | 0/5 | None | Bellman optimality and scenario reasoning |
+| 9 | Policy evaluation and improvement | 4.1-4.2 | Not started | 0/5 | None | Evaluation sweeps and greedy improvement |
+| 10 | Policy and value iteration | 4.3-4.4 | Not started | 0/5 | None | Trace both algorithms |
+| 11 | Asynchronous DP, GPI, efficiency | 4.5-4.7 | Not started | 0/5 | None | Compare update orders and efficiency |
+| 12 | MC prediction | Ch. 5 | Not started | 0/5 | None | First-visit return calculations |
+| 13 | MC action-value estimation | Ch. 5 | Not started | 0/5 | None | Estimate Q(s,a) from episodes |
+| 14 | On-policy first-visit MC control | Ch. 5 | Not started | 0/5 | None | Epsilon-soft policy improvement |
+| 15 | Five-question mock and repair | All | Not started | 0/5 | None | Timed 5-question mock |
+
+## Excluded Topics
+
+- Off-policy Monte Carlo and importance sampling
+- Temporal-Difference learning and all TD control methods
 
 ## Exam Deliverables
 
 | Deliverable | Status | Location |
 |---|---|---|
-| Two-day plan | Complete | `DRL_MIDSEM_2_DAY_PLAN.md` |
-| Interactive visual lab | Complete | `DRL_VISUAL_LAB.html` |
+| Revised two-day plan | Complete | `DRL_MIDSEM_2_DAY_PLAN.md` |
+| Revised interactive visual lab | Complete | `DRL_VISUAL_LAB.html` |
 | Topic notes | Not started | `notes/` |
-| Formula sheet | Not started | `notes/00-formula-sheet.md` |
-| Sample-paper analysis | Waiting for papers | `sample-papers/analysis/` |
+| Formula and algorithm sheet | Not started | `notes/00-formula-sheet.md` |
 | Topic quizzes | Not started | `practice/quizzes/` |
-| Four-question mock | Not started | `practice/mocks/` |
+| Five-question mock | Not started | `practice/mocks/` |
 | Error log | Not started | `practice/error-log.md` |
 
 ## Session Log
 
 | Date | Session | Result | Evidence or artifact |
 |---|---|---|---|
-| 2026-06-13 | Planning and syllabus extraction | Complete | Plan and visual lab created |
-| 2026-06-13 | Cross-chat project setup | Complete | Project context, progress tracker, and tutoring skill |
+| 2026-06-13 | Planning and initial syllabus extraction | Complete | Initial plan and visual lab |
+| 2026-06-13 | Cross-chat project setup | Complete | Context, tracker, and tutor skill |
+| 2026-06-13 | Revised instructor syllabus alignment | Complete | TD/off-policy removed; exact scope and 5-question pattern recorded |
 
 ## Mistakes To Revisit
 
@@ -59,11 +70,9 @@ No assessed learner mistakes have been recorded yet.
 
 ## Update Rules
 
-After each assessed session:
-
-1. Change only the topics actually assessed.
-2. Record the learner's score or independent solution as evidence.
+1. Change only topics actually assessed.
+2. Record scores or independent solutions as evidence.
 3. Add misconceptions to **Mistakes To Revisit**.
 4. Set one concrete next action.
-5. Add the session to the log.
-6. Do not mark **Mastered** based only on reading, viewing, or agreement.
+5. Append a dated session-log row.
+6. Do not mark **Mastered** based on reading, viewing, or agreement alone.
