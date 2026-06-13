@@ -1,0 +1,16 @@
+.DS_Store
+
+# Instructor-provided and locally stored course assets
+Materials/
+Recordings/
+
+# Python and notebook environments
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Editor files
+.idea/
+.vscode/
+*.swp
