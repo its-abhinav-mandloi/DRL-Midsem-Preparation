@@ -21,7 +21,7 @@ overrides the older slide that included Temporal-Difference learning.
   enough to apply them to scenarios beyond the examples in the slides
 - Preparation sources: lecture material and slides/notes, supported by the
   relevant sections of Sutton and Barto
-- Exam date: currently assumed to be June 15, 2026; awaiting confirmation
+- Exam date: June 21, 2026, 09:00 AM
 
 ## Confirmed Syllabus
 

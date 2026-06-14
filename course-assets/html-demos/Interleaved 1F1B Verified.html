@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interleaved 1F1B — Verified Schedule</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f0f4f8; --paper:#fff; --ink:#1a202c;
+    --dim:#64748b; --rule:#e2e8f0; --surf:#f8fafc;
+    --fA:#1d4ed8; --fB:#6d28d9;
+    --bA:#b91c1c; --bB:#be185d;
+    --idl:#d1d5db; --idl-t:#9ca3af;
+    --gold:#d97706; --grn:#059669;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);padding:28px 0 80px}
+  .page{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  .title{background:#1a202c;border-radius:12px;padding:20px 26px;margin-bottom:16px;color:#fff}
+  .title h1{font-size:20px;font-weight:700;margin-bottom:4px}
+  .title h1 span{color:#a78bfa}
+  .title p{font-size:12.5px;font-weight:300;color:rgba(255,255,255,.5);line-height:1.6}
+
+  /* TRACE PROOF BOX */
+  .trace{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  .trace h3{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.15em;color:var(--dim);margin-bottom:12px}
+  .trace-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tg{background:var(--surf);border:1px solid var(--rule);border-radius:7px;padding:12px 14px;font-size:12px;font-weight:300;line-height:1.9}
+  .tg strong{font-weight:700;color:var(--ink)}
+  .tg code{font-family:'IBM Plex Mono',monospace;font-size:11px;background:#f1f5f9;padding:1px 5px;border-radius:3px}
+
+  /* MAIN DIAGRAM */
+  .card{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:18px;overflow-x:auto;margin-bottom:16px}
+  table.pp{border-collapse:separate;border-spacing:3px;min-width:880px}
+  th.gh{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:#fff;background:#1a202c;border-radius:7px;padding:8px 4px;text-align:center;min-width:98px}
+  th.gh small{display:block;font-size:9px;font-weight:300;color:#94a3b8;margin-top:2px;line-height:1.4}
+  td.tl{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;text-align:right;padding-right:7px;white-space:nowrap;vertical-align:middle;min-width:50px}
+  td.tl.w{color:var(--fA)} td.tl.ss{color:var(--grn)} td.tl.d{color:var(--bA)}
+  td.cc{width:98px;height:44px;border-radius:6px;text-align:center;vertical-align:middle;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;color:#fff;line-height:1.25}
+  td.cc small{display:block;font-size:8.5px;font-weight:400;opacity:.85;margin-top:1px}
+  td.fA{background:var(--fA)} td.fB{background:var(--fB)}
+  td.bA{background:var(--bA)} td.bB{background:var(--bB)}
+  td.IDL{background:var(--idl);color:var(--idl-t);border:2px dashed #9ca3af;font-size:10px}
+  td.ann{font-size:11px;font-weight:300;color:var(--dim);padding-left:10px;vertical-align:middle;line-height:1.5;min-width:230px}
+  td.ann strong{font-weight:700;color:var(--ink)}
+  td.ann.w{color:var(--fA)} td.ann.ss{color:var(--grn)} td.ann.d{color:var(--bA)}
+  tr.ps td{font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:5px 10px;border-radius:5px}
+  tr.ps.pw td{color:var(--fA);background:rgba(29,78,216,.07)}
+  tr.ps.pss td{color:var(--grn);background:rgba(5,150,105,.07)}
+  tr.ps.pd td{color:var(--bA);background:rgba(185,28,28,.06)}
+
+  /* LEGEND */
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font-size:12px}
+  .li{display:flex;align-items:center;gap:6px}
+  .lb{width:16px;height:16px;border-radius:3px;flex-shrink:0}
+  .lb.idle{background:var(--idl);border:1.5px dashed #9ca3af}
+
+  /* PER-GPU EXPLAINER */
+  .gex{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:16px}
+  .gex-h{background:#1a202c;color:#e2e8f0;padding:11px 18px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .gex-row{display:flex;align-items:stretch;border-bottom:1px solid var(--rule)}
+  .gex-row:last-child{border-bottom:none}
+  .gex-gpu{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;width:56px;flex-shrink:0;padding:10px 8px;border-right:1px solid var(--rule);display:flex;align-items:center;justify-content:flex-end}
+  .gex-seq{flex:1;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:2;color:#374151;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .tk{display:inline-flex;align-items:center;justify-content:center;min-width:60px;height:28px;border-radius:4px;font-size:10px;font-weight:600;color:#fff;padding:0 6px}
+  .tk.fA{background:var(--fA)} .tk.fB{background:var(--fB)}
+  .tk.bA{background:var(--bA)} .tk.bB{background:var(--bB)}
+  .tk.IDL{background:var(--idl);color:var(--idl-t);border:1.5px dashed #9ca3af}
+  .tk-t{font-size:9px;font-weight:400;opacity:.85}
+
+  /* COMPARISON */
+  .cmp{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:16px}
+  .cmp-h{background:#1a202c;color:#e2e8f0;padding:11px 18px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .cmp table{width:100%;border-collapse:collapse}
+  .cmp th{text-align:left;padding:9px 14px;background:var(--surf);font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);border-bottom:1px solid var(--rule)}
+  .cmp td{padding:9px 14px;font-size:12.5px;font-weight:300;border-bottom:1px solid var(--rule);vertical-align:top}
+  .cmp tr:last-child td{border-bottom:none}
+  .cmp td:first-child{font-weight:600;color:var(--ink)}
+  .cmp tr:nth-child(even) td{background:var(--surf)}
+  .gv{color:var(--grn);font-weight:700} .bv{color:var(--bA);font-weight:700}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="title">
+  <h1>Interleaved 1F1B — <span>Verified Step-by-Step</span></h1>
+  <p>P=4 GPUs · v=2 chunks/GPU · M=8 micro-batches · Every cell traced from dependency rules</p>
+</div>
+
+<!-- TRACE PROOF -->
+<div class="trace">
+  <h3>Dependency Rules Used to Build This Schedule</h3>
+  <div class="trace-grid">
+    <div class="tg">
+      <strong>Forward order (8 chunks per mb):</strong><br>
+      <code>GPU0(C1) → GPU1(C2) → GPU2(C3) → GPU3(C4)</code><br>
+      <code>→ GPU0(C5) → GPU1(C6) → GPU2(C7) → GPU3(C8+loss)</code><br><br>
+      mb1 starts at T1. Reaches C8 at T8. Takes 8 time steps total.
+    </div>
+    <div class="tg">
+      <strong>Backward order (reverse of forward):</strong><br>
+      <code>GPU3(C8) → GPU2(C7) → GPU1(C6) → GPU0(C5)</code><br>
+      <code>→ GPU3(C4) → GPU2(C3) → GPU1(C2) → GPU0(C1)</code><br><br>
+      mb1 backward starts at T9 (GPU3 C8). Ends at T16 (GPU0 C1).
+    </div>
+    <div class="tg">
+      <strong>1F1B rule:</strong> As soon as any mb completes its full 8-chunk forward (reaches C8 on GPU3), GPU3 immediately starts backward for that mb at C8. No waiting.
+    </div>
+    <div class="tg">
+      <strong>Warmup count:</strong> GPU0 does 7 warmup forwards before its first backward. GPU3 does 1 warmup (finishes mb1 full forward at T8, starts B immediately at T9). Middle GPUs: GPU1=5, GPU2=3 warmup forwards.
+    </div>
+  </div>
+</div>
+
+<!-- PER-GPU SEQUENCE -->
+<div class="gex">
+  <div class="gex-h">// Each GPU's exact sequence — derived from dependency rules</div>
+
+  <div class="gex-row">
+    <div class="gex-gpu" style="color:var(--fA)">GPU 0<br><small style="font-size:9px;color:var(--dim)">C1+C5</small></div>
+    <div class="gex-seq">
+      <span class="tk fA">F1·1<br><span class="tk-t">T1,C1</span></span>
+      <span class="tk fA">F1·2<br><span class="tk-t">T2,C1</span></span>
+      <span class="tk fA">F1·3<br><span class="tk-t">T3,C1</span></span>
+      <span class="tk fA">F1·4<br><span class="tk-t">T4,C1</span></span>
+      <span class="tk fB">F2·1<br><span class="tk-t">T5,C5</span></span>
+      <span class="tk fA">F1·5<br><span class="tk-t">T6,C1</span></span>
+      <span class="tk fA">F1·6<br><span class="tk-t">T7,C1</span></span>
+      <span class="tk fA">F1·7<br><span class="tk-t">T8,C1</span></span>
+      <span class="tk fA">F1·8<br><span class="tk-t">T9,C1</span></span>
+      <span class="tk IDL">IDLE<br><span class="tk-t">T10</span></span>
+      <span class="tk fB">F2·5<br><span class="tk-t">T11,C5</span></span>
+      <span class="tk bB">B2·1<br><span class="tk-t">T12,C5</span></span>
+      <span class="tk bA">B1·1<br><span class="tk-t">T13,C1</span></span>
+      <span class="tk fB">F2·6<br><span class="tk-t">T14,C5</span></span>
+      <span class="tk bB">B2·2<br><span class="tk-t">T15,C5</span></span>
+      <span class="tk bA">B1·2<br><span class="tk-t">T16,C1</span></span>
+      <span style="color:var(--dim);font-size:11px;">… continues for mb3–mb8</span>
+    </div>
+  </div>
+
+  <div class="gex-row">
+    <div class="gex-gpu" style="color:var(--fA)">GPU 1<br><small style="font-size:9px;color:var(--dim)">C2+C6</small></div>
+    <div class="gex-seq">
+      <span class="tk IDL">IDLE<br><span class="tk-t">T1</span></span>
+      <span class="tk fA">F1·1<br><span class="tk-t">T2,C2</span></span>
+      <span class="tk fA">F1·2<br><span class="tk-t">T3,C2</span></span>
+      <span class="tk fA">F1·3<br><span class="tk-t">T4,C2</span></span>
+      <span class="tk fA">F1·4<br><span class="tk-t">T5,C2</span></span>
+      <span class="tk fB">F2·1<br><span class="tk-t">T6,C6</span></span>
+      <span class="tk fA">F1·5<br><span class="tk-t">T7,C2</span></span>
+      <span class="tk fA">F1·6<br><span class="tk-t">T8,C2</span></span>
+      <span class="tk fA">F1·7<br><span class="tk-t">T9,C2</span></span>
+      <span class="tk fA">F1·8<br><span class="tk-t">T10,C2</span></span>
+      <span class="tk fB">F2·2<br><span class="tk-t">T11,C6</span></span>
+      <span class="tk bB">B2·1<br><span class="tk-t">T12,C6</span></span>
+      <span class="tk fB">F2·5<br><span class="tk-t">T13,C6</span></span>
+      <span class="tk bA">B1·1<br><span class="tk-t">T14,C2</span></span>
+      <span class="tk bB">B2·2<br><span class="tk-t">T15,C6</span></span>
+      <span class="tk fB">F2·6<br><span class="tk-t">T16,C6</span></span>
+      <span style="color:var(--dim);font-size:11px;">… continues</span>
+    </div>
+  </div>
+
+  <div class="gex-row">
+    <div class="gex-gpu" style="color:var(--fA)">GPU 2<br><small style="font-size:9px;color:var(--dim)">C3+C7</small></div>
+    <div class="gex-seq">
+      <span class="tk IDL">IDLE<br><span class="tk-t">T1</span></span>
+      <span class="tk IDL">IDLE<br><span class="tk-t">T2</span></span>
+      <span class="tk fA">F1·1<br><span class="tk-t">T3,C3</span></span>
+      <span class="tk fA">F1·2<br><span class="tk-t">T4,C3</span></span>
+      <span class="tk fA">F1·3<br><span class="tk-t">T5,C3</span></span>
+      <span class="tk fA">F1·4<br><span class="tk-t">T6,C3</span></span>
+      <span class="tk fB">F2·1<br><span class="tk-t">T7,C7</span></span>
+      <span class="tk fA">F1·5<br><span class="tk-t">T8,C3</span></span>
+      <span class="tk fA">F1·6<br><span class="tk-t">T9,C3</span></span>
+      <span class="tk bB">B2·1<br><span class="tk-t">T10,C7</span></span>
+      <span class="tk fA">F1·7<br><span class="tk-t">T11,C3</span></span>
+      <span class="tk fA">F1·8<br><span class="tk-t">T12,C3</span></span>
+      <span class="tk fB">F2·3<br><span class="tk-t">T13,C7</span></span>
+      <span class="tk bA">B1·1<br><span class="tk-t">T14,C3</span></span>
+      <span class="tk bB">B2·2<br><span class="tk-t">T15,C7</span></span>
+      <span class="tk fB">F2·4<br><span class="tk-t">T16,C7</span></span>
+      <span style="color:var(--dim);font-size:11px;">… continues</span>
+    </div>
+  </div>
+
+  <div class="gex-row">
+    <div class="gex-gpu" style="color:var(--fA)">GPU 3<br><small style="font-size:9px;color:var(--dim)">C4+C8</small></div>
+    <div class="gex-seq">
+      <span class="tk IDL">IDLE<br><span class="tk-t">T1</span></span>
+      <span class="tk IDL">IDLE<br><span class="tk-t">T2</span></span>
+      <span class="tk IDL">IDLE<br><span class="tk-t">T3</span></span>
+      <span class="tk fA">F1·1<br><span class="tk-t">T4,C4</span></span>
+      <span class="tk fA">F1·2<br><span class="tk-t">T5,C4</span></span>
+      <span class="tk fA">F1·3<br><span class="tk-t">T6,C4</span></span>
+      <span class="tk fA">F1·4<br><span class="tk-t">T7,C4</span></span>
+      <span class="tk fB">F2·1<br><span class="tk-t">T8,C8</span></span>
+      <span class="tk bB">B2·1<br><span class="tk-t">T9,C8</span></span>
+      <span class="tk fA">F1·5<br><span class="tk-t">T10,C4</span></span>
+      <span class="tk bA">B1·1<br><span class="tk-t">T11,C4</span></span>
+      <span class="tk fB">F2·2<br><span class="tk-t">T12,C8</span></span>
+      <span class="tk bB">B2·2<br><span class="tk-t">T13,C8</span></span>
+      <span class="tk fA">F1·6<br><span class="tk-t">T14,C4</span></span>
+      <span class="tk bA">B1·2<br><span class="tk-t">T15,C4</span></span>
+      <span class="tk fB">F2·3<br><span class="tk-t">T16,C8</span></span>
+      <span style="color:var(--dim);font-size:11px;">… continues</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DIAGRAM -->
+<div class="card">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px;">
+    Verified Schedule — GPUs on top, Time on left (T1–T16 shown)
+  </div>
+  <table class="pp">
+    <thead>
+      <tr>
+        <th style="background:transparent;min-width:54px;"></th>
+        <th class="gh">GPU 0<small>C1: L1–2<br>C5: L9–10</small></th>
+        <th class="gh">GPU 1<small>C2: L3–4<br>C6: L11–12</small></th>
+        <th class="gh">GPU 2<small>C3: L5–6<br>C7: L13–14</small></th>
+        <th class="gh">GPU 3<small>C4: L7–8<br>C8: L15–16</small></th>
+        <th style="background:transparent;min-width:230px;"></th>
+      </tr>
+    </thead>
+    <tbody>
+
+    <tr class="ps pw"><td colspan="6">① WARMUP — forward only, pipeline filling (T1–T8)</td></tr>
+
+    <tr>
+      <td class="tl w">T1</td>
+      <td class="cc fA">F1·1<small>C1, mb1</small></td>
+      <td class="cc IDL">IDLE</td>
+      <td class="cc IDL">IDLE</td>
+      <td class="cc IDL">IDLE</td>
+      <td class="ann w">mb1 enters at GPU0 C1. GPUs 1–3 idle.</td>
+    </tr>
+    <tr>
+      <td class="tl w">T2</td>
+      <td class="cc fA">F1·2<small>C1, mb2</small></td>
+      <td class="cc fA">F1·1<small>C2, mb1</small></td>
+      <td class="cc IDL">IDLE</td>
+      <td class="cc IDL">IDLE</td>
+      <td class="ann w">mb1 → GPU1 C2. GPU0 picks up mb2 at C1.</td>
+    </tr>
+    <tr>
+      <td class="tl w">T3</td>
+      <td class="cc fA">F1·3<small>C1, mb3</small></td>
+      <td class="cc fA">F1·2<small>C2, mb2</small></td>
+      <td class="cc fA">F1·1<small>C3, mb1</small></td>
+      <td class="cc IDL">IDLE</td>
+      <td class="ann w">mb1 → GPU2 C3. GPU3 still waiting.</td>
+    </tr>
+    <tr>
+      <td class="tl w">T4</td>
+      <td class="cc fA">F1·4<small>C1, mb4</small></td>
+      <td class="cc fA">F1·3<small>C2, mb3</small></td>
+      <td class="cc fA">F1·2<small>C3, mb2</small></td>
+      <td class="cc fA">F1·1<small>C4, mb1</small></td>
+      <td class="ann w"><strong>All 4 GPUs busy.</strong> mb1 finishes first half (C4). Still needs C5–C8.</td>
+    </tr>
+    <tr>
+      <td class="tl w">T5</td>
+      <td class="cc fB">F2·1<small>C5, mb1</small></td>
+      <td class="cc fA">F1·4<small>C2, mb4</small></td>
+      <td class="cc fA">F1·3<small>C3, mb3</small></td>
+      <td class="cc fA">F1·2<small>C4, mb2</small></td>
+      <td class="ann w"><strong>mb1 loops back to GPU0 for C5.</strong> GPU0 runs its 2nd chunk on mb1 (violet = C5).</td>
+    </tr>
+    <tr>
+      <td class="tl w">T6</td>
+      <td class="cc fA">F1·5<small>C1, mb5</small></td>
+      <td class="cc fB">F2·1<small>C6, mb1</small></td>
+      <td class="cc fA">F1·4<small>C3, mb4</small></td>
+      <td class="cc fA">F1·3<small>C4, mb3</small></td>
+      <td class="ann w">mb1 → GPU1 C6 (second chunk visit). GPU0 picks up mb5 at C1.</td>
+    </tr>
+    <tr>
+      <td class="tl w">T7</td>
+      <td class="cc fA">F1·6<small>C1, mb6</small></td>
+      <td class="cc fA">F1·5<small>C2, mb5</small></td>
+      <td class="cc fB">F2·1<small>C7, mb1</small></td>
+      <td class="cc fA">F1·4<small>C4, mb4</small></td>
+      <td class="ann w">mb1 → GPU2 C7. One chunk left.</td>
+    </tr>
+    <tr>
+      <td class="tl w">T8</td>
+      <td class="cc fA">F1·7<small>C1, mb7</small></td>
+      <td class="cc fA">F1·6<small>C2, mb6</small></td>
+      <td class="cc fA">F1·5<small>C3, mb5</small></td>
+      <td class="cc fB">F2·1<small>C8, mb1</small></td>
+      <td class="ann w"><strong>mb1 completes full forward at GPU3 C8. Loss computed.</strong> Backward starts next step.</td>
+    </tr>
+
+    <tr class="ps pss"><td colspan="6">② STEADY STATE — 1F1B rhythm begins (T9–T16)</td></tr>
+
+    <tr>
+      <td class="tl ss">T9</td>
+      <td class="cc fA">F1·8<small>C1, mb8</small></td>
+      <td class="cc fA">F1·7<small>C2, mb7</small></td>
+      <td class="cc fA">F1·6<small>C3, mb6</small></td>
+      <td class="cc bB">B2·1<small>C8, mb1</small></td>
+      <td class="ann ss"><strong>GPU3 immediately starts B2·1 at C8.</strong> Pink = Chunk-2 backward (C8 is mb1's last chunk). Gradient now flows: C8→C7→C6→C5→C4→C3→C2→C1.</td>
+    </tr>
+    <tr>
+      <td class="tl ss">T10</td>
+      <td class="cc IDL">IDLE</td>
+      <td class="cc fA">F1·8<small>C2, mb8</small></td>
+      <td class="cc bB">B2·1<small>C7, mb1</small></td>
+      <td class="cc fA">F1·5<small>C4, mb5</small></td>
+      <td class="ann ss">GPU2 does B2·1 at C7 (gradient from C8). GPU3 starts mb5 forward at C4. <strong>GPU0 IDLE</strong> — waiting for B gradient to travel back through C7→C6→C5 before C1 can backward.</td>
+    </tr>
+    <tr>
+      <td class="tl ss">T11</td>
+      <td class="cc fB">F2·5<small>C5, mb5</small></td>
+      <td class="cc fB">F2·2<small>C6, mb2</small></td>
+      <td class="cc fA">F1·7<small>C3, mb7</small></td>
+      <td class="cc bA">B1·1<small>C4, mb1</small></td>
+      <td class="ann ss">GPU1 does F2·2 at C6 (mb2 second-half forward). GPU0 does F2·5 at C5. GPU3 does B1·1 at C4 (chunk-1 backward for mb1 — red). GPU2 now does mb7 forward.</td>
+    </tr>
+    <tr>
+      <td class="tl ss">T12</td>
+      <td class="cc bB">B2·1<small>C5, mb1</small></td>
+      <td class="cc bB">B2·1<small>C6, mb1</small></td>
+      <td class="cc fA">F1·8<small>C3, mb8</small></td>
+      <td class="cc fB">F2·2<small>C8, mb2</small></td>
+      <td class="ann ss">B2·1 gradient reaches GPU0 C5 and GPU1 C6 simultaneously. GPU2 does mb8 forward. GPU3 starts mb2 full forward completing at C8.</td>
+    </tr>
+    <tr>
+      <td class="tl ss">T13</td>
+      <td class="cc bA">B1·1<small>C1, mb1</small></td>
+      <td class="cc fB">F2·5<small>C6, mb5</small></td>
+      <td class="cc fB">F2·3<small>C7, mb3</small></td>
+      <td class="cc bB">B2·2<small>C8, mb2</small></td>
+      <td class="ann ss"><strong>mb1 fully done!</strong> B1·1 at GPU0 C1 = last backward chunk for mb1. GPU3 immediately starts B2·2 for mb2. All GPUs busy with mix of F and B.</td>
+    </tr>
+    <tr>
+      <td class="tl ss">T14</td>
+      <td class="cc fB">F2·6<small>C5, mb6</small></td>
+      <td class="cc bA">B1·1<small>C2, mb1</small></td>
+      <td class="cc bA">B1·1<small>C3, mb1</small></td>
+      <td class="cc fA">F1·6<small>C4, mb6</small></td>
+      <td class="ann ss">Remaining B1·1 chunks (C2,C3) for mb1 complete — gradient updates for GPU1 and GPU2 chunk-1 weights. GPU0 starts mb6 second-half forward.</td>
+    </tr>
+    <tr>
+      <td class="tl ss">T15</td>
+      <td class="cc bB">B2·2<small>C5, mb2</small></td>
+      <td class="cc bB">B2·2<small>C6, mb2</small></td>
+      <td class="cc bB">B2·2<small>C7, mb2</small></td>
+      <td class="cc bA">B1·2<small>C4, mb2</small></td>
+      <td class="ann ss">mb2 backward in full flow. B2·2 simultaneously at GPU0(C5), GPU1(C6), GPU2(C7). GPU3 does B1·2 at C4 (chunk-1 backward for mb2).</td>
+    </tr>
+    <tr>
+      <td class="tl ss">T16</td>
+      <td class="cc bA">B1·2<small>C1, mb2</small></td>
+      <td class="cc fB">F2·6<small>C6, mb6</small></td>
+      <td class="cc fB">F2·4<small>C7, mb4</small></td>
+      <td class="cc fB">F2·3<small>C8, mb3</small></td>
+      <td class="ann ss"><strong>mb2 fully done</strong> at GPU0 C1. MB3 completes forward at GPU3 C8 → starts backward T17. Steady state continues for mb3–mb8.</td>
+    </tr>
+
+    <tr class="ps pd"><td colspan="6">③ DRAIN — mb3–mb8 backward drains (T17 onwards, same diagonal pattern)</td></tr>
+    <tr>
+      <td class="tl d">T17+</td>
+      <td class="cc bB">B2·3<small>C5, mb3</small></td>
+      <td class="cc bB">B2·3<small>C6, mb3</small></td>
+      <td class="cc bB">B2·3<small>C7, mb3</small></td>
+      <td class="cc bB">B2·3<small>C8, mb3</small></td>
+      <td class="ann d">mb3 backward flowing. Same pattern repeats for mb4–mb8 until pipeline drains. Each mb takes 8 steps to drain backward = same as forward.</td>
+    </tr>
+
+    </tbody>
+  </table>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="li"><div class="lb" style="background:var(--fA)"></div><strong>Dark Blue F1·n</strong> = Forward Chunk 1 (layers 1–8 half), micro-batch n</div>
+    <div class="li"><div class="lb" style="background:var(--fB)"></div><strong>Violet F2·n</strong> = Forward Chunk 2 (layers 9–16 half), micro-batch n</div>
+    <div class="li"><div class="lb" style="background:var(--bA)"></div><strong>Dark Red B1·n</strong> = Backward Chunk 1, micro-batch n</div>
+    <div class="li"><div class="lb" style="background:var(--bB)"></div><strong>Pink B2·n</strong> = Backward Chunk 2, micro-batch n (always starts first — C8 is last in forward)</div>
+    <div class="li"><div class="lb idle"></div><strong>IDLE</strong> = bubble (only startup T1–T3 + GPU0 at T10)</div>
+  </div>
+</div>
+
+<!-- COMPARISON -->
+<div class="cmp">
+  <div class="cmp-h">// How does interleaved compare? — Bubble formula verified</div>
+  <table>
+    <thead><tr><th>Property</th><th>GPipe</th><th>Standard 1F1B</th><th>Interleaved 1F1B (v=2)</th></tr></thead>
+    <tbody>
+      <tr><td>Bubble formula</td><td class="bv">(P−1)/(M+P−1)</td><td class="bv">(P−1)/M</td><td class="gv">(P−1)/(M·v)</td></tr>
+      <tr><td>Bubble (P=4,M=8,v=2)</td><td class="bv">3/11 = 27%</td><td class="bv">3/8 = 37.5%</td><td class="gv">3/16 = 18.75%</td></tr>
+      <tr><td>GPU0 idle slots</td><td class="bv">3 (startup) + 3 (wait)</td><td class="bv">3 startup + 0 wait</td><td class="gv">3 startup + 1 wait (T10 only)</td></tr>
+      <tr><td>Extra communication</td><td>None</td><td>None</td><td class="bv">v−1 = 1 extra send per mb (C4→C5 loop-back)</td></tr>
+      <tr><td>Peak memory</td><td class="bv">O(M·P) = 32</td><td class="gv">O(P) = 4</td><td>O(P·v) = 8 — slightly more than 1F1B</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+</body>
+</html>

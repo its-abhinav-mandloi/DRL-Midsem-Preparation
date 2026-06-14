@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPipe — Correct Diagonal Backward</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:    #f0f4f8;
+    --paper: #ffffff;
+    --ink:   #1a202c;
+    --dim:   #64748b;
+    --rule:  #e2e8f0;
+    --fwd:   #2563eb;
+    --bwd:   #dc2626;
+    --idle:  #cbd5e1;
+    --idle-t:#94a3b8;
+    --gold:  #d97706;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 36px 0 80px;
+  }
+
+  .page { max-width: 980px; margin: 0 auto; padding: 0 28px; }
+
+  .title {
+    background: #1a202c; border-radius: 12px;
+    padding: 24px 28px; margin-bottom: 22px; color: #fff;
+  }
+  .title h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .title h1 span { color: #60a5fa; }
+  .title p { font-size: 13px; font-weight: 300; color: rgba(255,255,255,.5); }
+
+  .grid-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 24px;
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 5px;
+    min-width: 720px;
+  }
+
+  th.gpu-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    color: #fff; background: #1a202c;
+    border-radius: 8px;
+    padding: 8px 6px; text-align: center;
+    min-width: 110px;
+  }
+  th.gpu-head span {
+    display: block; font-size: 10px;
+    font-weight: 300; color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  td.t-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    color: var(--dim); text-align: right;
+    padding-right: 8px; white-space: nowrap;
+    vertical-align: middle;
+  }
+  td.t-label.fill { color: var(--fwd); }
+  td.t-label.idle { color: var(--gold); }
+  td.t-label.bwd  { color: var(--bwd); }
+
+  td.cell {
+    width: 110px; height: 50px;
+    border-radius: 8px; text-align: center;
+    vertical-align: middle;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; font-weight: 600;
+    color: #fff; line-height: 1.3;
+  }
+  td.cell span {
+    display: block; font-size: 9.5px;
+    font-weight: 400; opacity: .8; margin-top: 1px;
+  }
+  td.cF   { background: var(--fwd); }
+  td.cB   { background: var(--bwd); }
+  td.cIDL {
+    background: var(--idle); color: var(--idle-t);
+    border: 2px dashed #94a3b8;
+    font-size: 11px;
+  }
+
+  td.ann {
+    font-size: 11.5px; font-weight: 300;
+    color: var(--dim); padding-left: 12px;
+    vertical-align: middle; line-height: 1.5;
+    max-width: 200px;
+  }
+  td.ann strong { font-weight: 700; color: var(--ink); }
+  td.ann.fwd    { color: var(--fwd); }
+  td.ann.idle   { color: var(--gold); }
+  td.ann.bwd    { color: var(--bwd); }
+
+  tr.sep td {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .12em;
+    padding: 5px 10px; border-radius: 6px;
+  }
+  tr.sep.fill td { color: var(--fwd); background: rgba(37,99,235,.06); }
+  tr.sep.idle td { color: var(--gold); background: rgba(217,119,6,.07); }
+  tr.sep.bwd  td { color: var(--bwd);  background: rgba(220,38,38,.06); }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    margin-top: 18px; padding-top: 14px;
+    border-top: 1px solid var(--rule); font-size: 12.5px;
+  }
+  .leg { display: flex; align-items: center; gap: 7px; }
+  .lb  { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+  .lb.idle { background: var(--idle); border: 1.5px dashed #94a3b8; }
+
+  .callout {
+    background: #fff7ed; border: 1px solid #fed7aa;
+    border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px; margin-top: 16px;
+    font-size: 13px; font-weight: 300;
+    line-height: 1.75; color: #7c2d12;
+  }
+  .callout strong { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="title">
+    <h1>GPipe — <span>Correct Diagonal Backward Pass</span></h1>
+    <p>Forward fills diagonally top-left → bottom-right &nbsp;·&nbsp; Backward drains diagonally bottom-right → top-left</p>
+  </div>
+
+  <div class="grid-card">
+    <table>
+
+      <!-- HEADERS -->
+      <thead>
+        <tr>
+          <th style="background:transparent; min-width:60px;"></th>
+          <th class="gpu-head">GPU 0<span>Layers 1–4</span></th>
+          <th class="gpu-head">GPU 1<span>Layers 5–8</span></th>
+          <th class="gpu-head">GPU 2<span>Layers 9–12</span></th>
+          <th class="gpu-head">GPU 3<span>Layers 13–16 + Loss</span></th>
+          <th style="background:transparent; min-width:190px;"></th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <!-- FILL PHASE -->
+        <tr class="sep fill">
+          <td colspan="6">① FILL — batches enter one by one (T1 – T4)</td>
+        </tr>
+
+        <tr>
+          <td class="t-label fill">T1</td>
+          <td class="cell cF">F1<span>→ batch 1</span></td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="ann fwd">GPU 0 gets batch 1. GPUs 1–3 have nothing yet.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label fill">T2</td>
+          <td class="cell cF">F2<span>→ batch 2</span></td>
+          <td class="cell cF">F1<span>→ batch 1</span></td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="ann fwd">GPU 1 receives batch 1 output from GPU 0.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label fill">T3</td>
+          <td class="cell cF">F3<span>→ batch 3</span></td>
+          <td class="cell cF">F2<span>→ batch 2</span></td>
+          <td class="cell cF">F1<span>→ batch 1</span></td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="ann fwd">3 GPUs busy. GPU 3 still waiting.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label fill">T4</td>
+          <td class="cell cF">F4<span>→ batch 4</span></td>
+          <td class="cell cF">F3<span>→ batch 3</span></td>
+          <td class="cell cF">F2<span>→ batch 2</span></td>
+          <td class="cell cF">F1<span>→ batch 1</span></td>
+          <td class="ann fwd"><strong>All 4 GPUs busy ✓</strong><br>GPU 3 sees batch 1 → computes loss.</td>
+        </tr>
+
+        <!-- IDLE PHASE -->
+        <tr class="sep idle">
+          <td colspan="6">⚠ WASTED TIME — GPipe rule: wait until ALL forwards done (T5 – T7)</td>
+        </tr>
+
+        <tr>
+          <td class="t-label idle">T5</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cF">F4<span>→ batch 4</span></td>
+          <td class="cell cF">F3<span>→ batch 3</span></td>
+          <td class="cell cF">F2<span>→ batch 2</span></td>
+          <td class="ann idle"><strong>GPU 0 idle ✗</strong> — done with all forwards. Must wait.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label idle">T6</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cF">F4<span>→ batch 4</span></td>
+          <td class="cell cF">F3<span>→ batch 3</span></td>
+          <td class="ann idle"><strong>GPU 0+1 idle ✗</strong></td>
+        </tr>
+
+        <tr>
+          <td class="t-label idle">T7</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cF">F4<span>→ batch 4</span></td>
+          <td class="ann idle"><strong>GPU 0+1+2 idle ✗</strong><br>GPU 3 finishes F4 → backward can NOW start.</td>
+        </tr>
+
+        <!-- BACKWARD PHASE -->
+        <tr class="sep bwd">
+          <td colspan="6">② BACKWARD — gradients drain diagonally GPU 3 → 2 → 1 → 0 (T8 – T14)</td>
+        </tr>
+
+        <tr>
+          <td class="t-label bwd">T8</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cB">B4<span>← batch 4</span></td>
+          <td class="ann bwd"><strong>GPU 3 starts first.</strong><br>Computes gradient for batch 4 through its layers. Sends gradient ← to GPU 2.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label bwd">T9</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cB">B4<span>← batch 4</span></td>
+          <td class="cell cB">B3<span>← batch 3</span></td>
+          <td class="ann bwd">GPU 2 gets B4 gradient from GPU 3.<br>GPU 3 immediately starts B3.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label bwd">T10</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cB">B4<span>← batch 4</span></td>
+          <td class="cell cB">B3<span>← batch 3</span></td>
+          <td class="cell cB">B2<span>← batch 2</span></td>
+          <td class="ann bwd">B4 gradient reaches GPU 1.<br>Diagonal wave moving left.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label bwd">T11</td>
+          <td class="cell cB">B4<span>← batch 4</span></td>
+          <td class="cell cB">B3<span>← batch 3</span></td>
+          <td class="cell cB">B2<span>← batch 2</span></td>
+          <td class="cell cB">B1<span>← batch 1</span></td>
+          <td class="ann bwd"><strong>All 4 GPUs busy ✓</strong><br>B4 gradient finally reaches GPU 0. B1 starts on GPU 3.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label bwd">T12</td>
+          <td class="cell cB">B3<span>← batch 3</span></td>
+          <td class="cell cB">B2<span>← batch 2</span></td>
+          <td class="cell cB">B1<span>← batch 1</span></td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="ann bwd">GPU 3 done with all batches. Pipeline draining.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label bwd">T13</td>
+          <td class="cell cB">B2<span>← batch 2</span></td>
+          <td class="cell cB">B1<span>← batch 1</span></td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="ann bwd">GPU 2 done. Drain continues.</td>
+        </tr>
+
+        <tr>
+          <td class="t-label bwd">T14</td>
+          <td class="cell cB">B1<span>← batch 1</span></td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="cell cIDL">IDLE</td>
+          <td class="ann bwd"><strong>GPU 0 finishes B1 ✓</strong><br>All gradients computed. Optimiser updates every weight. Step done.</td>
+        </tr>
+
+      </tbody>
+    </table>
+
+    <!-- LEGEND -->
+    <div class="legend">
+      <div class="leg"><div class="lb" style="background:var(--fwd)"></div> <strong>Blue F</strong> = Forward — data moves → right (GPU 0 to GPU 3)</div>
+      <div class="leg"><div class="lb" style="background:var(--bwd)"></div> <strong>Red B</strong> = Backward — gradient moves ← left (GPU 3 to GPU 0)</div>
+      <div class="leg"><div class="lb idle"></div> <strong>IDLE</strong> = Wasted GPU time</div>
+    </div>
+
+    <div class="callout">
+      <strong>Key insight — both passes are diagonal waves:</strong><br>
+      Forward: F1 enters at GPU 0 at T1 and reaches GPU 3 at T4. A diagonal going ↘.<br>
+      Backward: B4 starts at GPU 3 at T8 and reaches GPU 0 at T11. A diagonal going ↙.<br>
+      The backward drain (T8–T14) takes just as long as the forward fill (T1–T7) — that is why the total step time is 14 time slots, not the 11 shown in simplified diagrams.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Why Exploration is Needed in Reinforcement Learning</title>
+
+<style>
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f8fc;
+    margin:20px;
+    line-height:1.7;
+}
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+.section{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0px 3px 10px rgba(0,0,0,0.1);
+}
+h1{
+    color:#1f4e79;
+}
+h2{
+    color:#c0392b;
+}
+.grid{
+    text-align:center;
+    font-family:monospace;
+    font-size:24px;
+    background:#eef5ff;
+    padding:20px;
+    border-radius:10px;
+}
+.box{
+    display:inline-block;
+    border:3px solid black;
+    background:white;
+    padding:15px 20px;
+    margin:5px;
+    border-radius:8px;
+    font-weight:bold;
+}
+.good{
+    color:green;
+    font-weight:bold;
+}
+.bad{
+    color:red;
+    font-weight:bold;
+}
+.arrow{
+    font-size:28px;
+    color:#e67e22;
+}
+.note{
+    background:#fff3cd;
+    padding:12px;
+    border-left:6px solid orange;
+}
+.warning{
+    background:#f8d7da;
+    padding:12px;
+    border-left:6px solid red;
+}
+.success{
+    background:#d5f5e3;
+    padding:12px;
+    border-left:6px solid green;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th,td{
+    border:1px solid gray;
+    padding:10px;
+    text-align:center;
+}
+th{
+    background:#d6eaf8;
+}
+.code{
+    background:#222;
+    color:#00ff99;
+    padding:15px;
+    border-radius:8px;
+    font-family:monospace;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="section">
+<h1>Exploration Problem in Monte Carlo Control</h1>
+
+<p>
+This slide explains why a Reinforcement Learning agent must
+<b>explore</b> instead of always choosing the action that currently
+looks best.
+</p>
+
+<p>
+Without exploration, the agent may get stuck with a
+<b>small reward</b> and never discover a
+<b>much larger reward</b>.
+</p>
+
+</div>
+
+<div class="section">
+
+<h2>Step 1: Environment</h2>
+
+<p>States:</p>
+
+<div class="code">
+S = {u, w, x, y, z}
+</div>
+
+<p>Actions:</p>
+
+<div class="code">
+A = {North, East, South, West, Exit}
+</div>
+
+<p>Rewards:</p>
+
+<div class="code">
+r(u, exit) = +1
+
+r(z, exit) = -1
+
+r(y, exit) = +10
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Step 2: Grid World</h2>
+
+<div class="grid">
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+<span class="box">z<br><span class="bad">-1</span></span>
+
+<br><br>
+
+<span class="box">u<br><span class="good">+1</span></span>
+
+<span class="arrow">←</span>
+
+<span class="box">w</span>
+
+<span class="arrow">→</span>
+
+<span class="box">x</span>
+
+<span class="arrow">→</span>
+
+<span class="box">y<br><span class="good">+10</span></span>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Step 3: Possible Choices from State w</h2>
+
+<p>
+The agent starts at state <b>w</b>.
+</p>
+
+<table>
+
+<tr>
+<th>Action</th>
+<th>Path</th>
+<th>Final Reward</th>
+</tr>
+
+<tr>
+<td>West</td>
+<td>w → u → exit</td>
+<td>+1</td>
+</tr>
+
+<tr>
+<td>North</td>
+<td>w → z → exit</td>
+<td>-1</td>
+</tr>
+
+<tr>
+<td>East</td>
+<td>w → x → y → exit</td>
+<td>+10</td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="section">
+
+<h2>Step 4: What Happens Initially?</h2>
+
+<p>
+Initially, all Q-values are unknown.
+</p>
+
+<div class="code">
+Q(w,North)=0
+
+Q(w,East)=0
+
+Q(w,West)=0
+</div>
+
+<p>
+The agent starts trying actions.
+</p>
+
+</div>
+
+<div class="section">
+
+<h2>Step 5: Agent Discovers +1 First</h2>
+
+<p>
+Suppose the first successful path is:
+</p>
+
+<div class="code">
+w → u → exit
+</div>
+
+<p>
+Reward received:
+</p>
+
+<div class="code">
++1
+</div>
+
+<p>
+Therefore:
+</p>
+
+<div class="code">
+Q(w,West)=1
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Step 6: Current Q-values</h2>
+
+<table>
+
+<tr>
+<th>Action from w</th>
+<th>Q-value</th>
+</tr>
+
+<tr>
+<td>North</td>
+<td>-1</td>
+</tr>
+
+<tr>
+<td>East</td>
+<td>0</td>
+</tr>
+
+<tr>
+<td>West</td>
+<td>1</td>
+</tr>
+
+</table>
+
+<p>
+The largest value is:
+</p>
+
+<div class="code">
+Q(w,West)=1
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Step 7: Greedy Policy</h2>
+
+<p>
+A greedy policy always chooses the action
+with the highest Q-value.
+</p>
+
+<div class="code">
+π(w)=West
+</div>
+
+<p>
+So the agent repeatedly executes:
+</p>
+
+<div class="code">
+w → u → exit
+</div>
+
+<p>
+and keeps receiving:
+</p>
+
+<div class="code">
++1
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Step 8: The Problem</h2>
+
+<div class="warning">
+
+The agent never tries East again.
+
+Therefore it never discovers:
+
+w → x → y → exit = +10
+
+</div>
+
+<br>
+
+<p>
+The agent thinks:
+</p>
+
+<div class="code">
++1 is the best reward
+</div>
+
+<p>
+even though:
+</p>
+
+<div class="code">
++10 actually exists
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Step 9: Local Optimum</h2>
+
+<p>
+The slide says:
+</p>
+
+<div class="warning">
+
+"We converged on a local optimum"
+
+</div>
+
+<p>
+Meaning:
+</p>
+
+<ul>
+<li>The agent found a solution.</li>
+<li>The solution is better than nearby choices.</li>
+<li>But it is NOT the global best solution.</li>
+</ul>
+
+<p>
+Here:
+</p>
+
+<div class="code">
+Local optimum:
+w → u → exit = +1
+</div>
+
+<p>
+True optimum:
+</p>
+
+<div class="code">
+w → x → y → exit = +10
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Step 10: Why Exploration is Needed</h2>
+
+<p>
+Sometimes the agent should try actions
+that currently look worse.
+</p>
+
+<p>
+For example:
+</p>
+
+<div class="code">
+At w:
+
+90% choose best action
+
+10% try random action
+</div>
+
+<p>
+This is called:
+</p>
+
+<div class="code">
+ε-Greedy Exploration
+</div>
+
+<p>
+Eventually the agent discovers:
+</p>
+
+<div class="code">
+w → x → y → exit = +10
+</div>
+
+<p>
+Then:
+</p>
+
+<div class="code">
+Q(w,East)=10
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Final Q-values After Sufficient Exploration</h2>
+
+<table>
+
+<tr>
+<th>Action</th>
+<th>True Q-value</th>
+</tr>
+
+<tr>
+<td>North</td>
+<td>-1</td>
+</tr>
+
+<tr>
+<td>West</td>
+<td>+1</td>
+</tr>
+
+<tr>
+<td>East</td>
+<td>+10</td>
+</tr>
+
+</table>
+
+<br>
+
+<div class="success">
+
+Optimal Policy:
+
+π(w) = East
+
+because +10 > +1 > -1
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Key Takeaway</h2>
+
+<div class="note">
+
+Without exploration, the agent finds the first decent reward (+1)
+and becomes satisfied.
+
+It never discovers the much larger reward (+10).
+
+Therefore Reinforcement Learning requires exploration
+(ε-Greedy, Softmax, UCB, etc.) to avoid getting stuck
+in local optima.
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>

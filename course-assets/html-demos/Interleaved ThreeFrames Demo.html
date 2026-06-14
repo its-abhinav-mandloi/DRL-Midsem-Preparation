@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interleaved 1F1B — Three Frames</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#090f1e; --surface:#111827; --card:#161f30; --border:#1e2d45;
+  --text:#e2e8f0; --muted:#64748b; --sub:#1a2540;
+  /* mb colours */
+  --mb1f:#2563eb; --mb1b:#dc2626;
+  --mb2f:#0891b2; --mb2b:#d97706;
+  --mb3f:#7c3aed; --mb3b:#059669;
+  --g0:#3b82f6; --g1:#8b5cf6; --g2:#ec4899; --g3:#f97316;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);padding-bottom:60px}
+
+/* ── HERO ── */
+.hero{padding:36px 48px 28px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 45% 65% at 90% 15%,rgba(37,99,235,.14) 0%,transparent 60%),
+    radial-gradient(ellipse 35% 50% at 10% 85%,rgba(124,58,237,.12) 0%,transparent 60%);
+  pointer-events:none}
+.hero-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#60a5fa;margin-bottom:10px;position:relative}
+.hero h1{font-size:clamp(20px,3.8vw,36px);font-weight:800;line-height:1.1;color:#fff;position:relative}
+.hero h1 em{color:#fbbf24;font-style:normal}
+.hero p{margin-top:10px;font-size:13px;font-weight:300;color:var(--muted);max-width:640px;line-height:1.75;position:relative}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ── MB LEGEND ── */
+.mb-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 14px}
+.mb-card{border-radius:8px;padding:10px 14px;border:1px solid}
+.mb-card-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;margin-bottom:4px}
+.mb-card-body{font-size:11.5px;font-weight:300;color:var(--muted);line-height:1.55}
+
+/* ── CONTROLS ── */
+.ctrl{display:flex;align-items:center;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
+.btn{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:8px 16px;border-radius:7px;border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.bplay{background:var(--mb1f);color:#fff;border-color:var(--mb1f)}.bplay:hover{background:#1d4ed8}
+.bnav{background:var(--card);color:var(--text)}.bnav:hover{border-color:var(--mb1f);color:#60a5fa}
+.brst{background:transparent;color:var(--muted)}.brst:hover{color:var(--mb1b);border-color:var(--mb1b)}
+.sctr{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);padding:0 6px}
+.spd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-left:auto;font-family:'JetBrains Mono',monospace}
+input[type=range]{accent-color:var(--mb1f);width:80px}
+.pbar{height:2px;background:var(--border);border-radius:2px;margin-bottom:10px}
+.pbar-fill{height:100%;background:var(--mb1f);border-radius:2px;transition:width .3s}
+
+/* ── CANVAS ── */
+.canvas{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px}
+
+/* step header */
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.sh-badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:3px 13px;border-radius:5px;background:rgba(37,99,235,.15);color:#60a5fa;border:1px solid rgba(37,99,235,.3);white-space:nowrap}
+.sh-title{font-size:15px;font-weight:700;color:#fff;flex:1}
+.sh-phase{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;padding:3px 12px;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+
+/* section label */
+.slbl{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+
+/* ── PIPELINE ROWS ── */
+.pipe-mb-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;margin-bottom:4px}
+.pipe-row{display:flex;align-items:center;gap:3px;margin-bottom:4px}
+.glbl{width:52px;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;color:var(--muted)}
+.harrow{width:14px;flex-shrink:0;text-align:center;font-size:11px;color:var(--sub)}
+
+.pcell{width:76px;height:46px;border-radius:6px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#fff;line-height:1.2;transition:transform .18s,box-shadow .18s;cursor:default}
+.pcell small{font-size:8px;font-weight:400;opacity:.85;margin-top:1px;font-family:'Outfit',sans-serif}
+.pcell.hl{transform:scale(1.1);box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.18);z-index:2}
+
+/* GPU legend row */
+.gpu-row{display:flex;align-items:center;gap:3px;margin-bottom:12px}
+.gpu-slot{width:76px;height:26px;flex-shrink:0;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;color:#fff}
+
+/* ── EXPLAINER 3-col ── */
+.exp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.exp-box{background:rgba(255,255,255,.03);border:1px solid var(--border);border-left:3px solid;border-radius:0 7px 7px 0;padding:10px 12px}
+.exp-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px}
+.exp-op{font-size:11.5px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-bottom:3px}
+.exp-why{font-size:11.5px;font-weight:300;color:var(--muted);line-height:1.6}
+
+/* formula */
+.fm{background:#070b14;border-radius:7px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#e2e8f0;line-height:1.9;margin-top:10px}
+.fm .hl{color:#fbbf24} .fm .bl{color:#93c5fd} .fm .re{color:#fca5a5}
+.fm .cy{color:#67e8f9} .fm .gn{color:#86efac} .fm .vi{color:#c4b5fd} .fm .cm{color:#374151}
+
+/* key insight */
+.insight{margin-top:10px;padding:8px 12px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);border-radius:6px;font-size:11.5px;font-weight:300;color:#fcd34d;line-height:1.6}
+.insight b{font-weight:700}
+
+/* ── MEMORY 3-col ── */
+.mem3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mem-col-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;margin-bottom:5px}
+.mem-chips{display:flex;flex-wrap:wrap;gap:4px}
+.mc{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid;transition:all .25s}
+.mc.a1{background:rgba(37,99,235,.15);border-color:rgba(37,99,235,.4);color:#93c5fd}
+.mc.a2{background:rgba(8,145,178,.15);border-color:rgba(8,145,178,.4);color:#67e8f9}
+.mc.a3{background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.4);color:#c4b5fd}
+.mc.fr{background:rgba(255,255,255,.02);border-color:#1a2540;color:#1e293b;text-decoration:line-through;opacity:.45}
+.mc.pe{background:rgba(255,255,255,.02);border-color:#1a2540;color:#1a2540}
+
+@media(max-width:700px){
+  .wrap{padding:0 12px}.hero{padding:26px 16px 22px}
+  .mb-legend{grid-template-columns:1fr}.exp3{grid-template-columns:1fr}.mem3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-tag">// Interleaved 1F1B · Three Frames · P=4 v=2</div>
+  <h1>Three Frames: <em>mb1, mb2 &amp; mb3</em><br>Forward &amp; Backward Together</h1>
+  <p>Watch all three micro-batches move through the 8-chunk pipeline simultaneously. While mb1 does backward, mb2 is mid-forward, and mb3 is just entering — every GPU stays busy every step.</p>
+</div>
+
+<div class="wrap">
+<div class="mb-legend">
+  <div class="mb-card" style="background:rgba(37,99,235,.07);border-color:rgba(37,99,235,.3)">
+    <div class="mb-card-title" style="color:#60a5fa">MB1 — images 1–32</div>
+    <div class="mb-card-body"><b style="color:#60a5fa">Blue</b>=Fwd &nbsp; <b style="color:#fca5a5">Red</b>=Bwd<br>Enters step 1. Fwd done step 8. Bwd done step 16.</div>
+  </div>
+  <div class="mb-card" style="background:rgba(8,145,178,.07);border-color:rgba(8,145,178,.3)">
+    <div class="mb-card-title" style="color:#22d3ee">MB2 — images 33–64</div>
+    <div class="mb-card-body"><b style="color:#22d3ee">Cyan</b>=Fwd &nbsp; <b style="color:#fbbf24">Amber</b>=Bwd<br>Enters step 2. Fwd done step 9. Bwd done step 17.</div>
+  </div>
+  <div class="mb-card" style="background:rgba(124,58,237,.07);border-color:rgba(124,58,237,.3)">
+    <div class="mb-card-title" style="color:#c4b5fd">MB3 — images 65–96</div>
+    <div class="mb-card-body"><b style="color:#c4b5fd">Violet</b>=Fwd &nbsp; <b style="color:#86efac">Green</b>=Bwd<br>Enters step 3. Fwd done step 10. Bwd done step 18.</div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <button class="btn bnav" onclick="step(-1)">◀ Prev</button>
+  <button class="btn bplay" id="pb" onclick="tog()">▶ Play</button>
+  <button class="btn bnav" onclick="step(1)">Next ▶</button>
+  <span class="sctr" id="sc">Step 1 / 18</span>
+  <button class="btn brst" onclick="rst()">↺ Reset</button>
+  <div class="spd">Speed <input type="range" id="spd" min="400" max="2200" value="1100" step="100"></div>
+</div>
+<div class="pbar"><div class="pbar-fill" id="pf" style="width:5.6%"></div></div>
+
+<div class="canvas" id="canvas"></div>
+</div>
+
+<script>
+// Chunk→GPU mapping (C1-C8, 0-indexed chunks 0-7)
+const CGPU=[0,1,2,3,0,1,2,3];
+const CLBL=['C1','C2','C3','C4','C5','C6','C7','C8'];
+const GNAME=['GPU0','GPU1','GPU2','GPU3'];
+
+// prog values: 0=not started, 1=fwd active, 2=fwd done, -1=bwd active, -2=bwd done
+// Each step: [mb1prog[8], mb2prog[8], mb3prog[8], mb1active, mb2active, mb3active, phase, title, mb1why, mb2why, mb3why, formula, insight, mb1mem, mb2mem, mb3mem]
+
+const S=[
+// Step 1
+{n:1,title:'mb1 enters C1 (GPU0). mb2, mb3 waiting.',
+ phase:'WARMUP',pc:'#2563eb',pb:'rgba(37,99,235,.2)',
+ p1:[1,0,0,0,0,0,0,0], a1:{c:1,d:'fwd'},
+ p2:[0,0,0,0,0,0,0,0], a2:null,
+ p3:[0,0,0,0,0,0,0,0], a3:null,
+ w1:'GPU0 runs mb1 through C1 (layers 1–2). Stores x₁.',
+ w2:'Not injected yet.',
+ w3:'Not injected yet.',
+ fm:'mb1: z₁=<span class="bl">W₁</span>·x₁+b₁ <span class="cm">← store x₁</span>',
+ ins:'Single batch entering. Only GPU0 active.',
+ m1:['x₁'],m1f:[],
+ m2:[],m2f:[],
+ m3:[],m3f:[]},
+
+// Step 2
+{n:2,title:'mb1→C2 (GPU1). mb2 enters C1 (GPU0). 2 GPUs busy.',
+ phase:'WARMUP',pc:'#2563eb',pb:'rgba(37,99,235,.2)',
+ p1:[2,1,0,0,0,0,0,0], a1:{c:2,d:'fwd'},
+ p2:[1,0,0,0,0,0,0,0], a2:{c:1,d:'fwd'},
+ p3:[0,0,0,0,0,0,0,0], a3:null,
+ w1:'GPU1 gets mb1 → C2. Stores z₁,a₁.',
+ w2:'GPU0 immediately picks up mb2 → C1. No idle! Stores x₂.',
+ w3:'Not yet.',
+ fm:'mb1: a₁=ReLU(z₁), z₂=<span class="bl">W₂</span>·a₁+b₂\nmb2: z₁²=<span class="cy">W₁</span>·x₂+b₁ <span class="cm">← store x₂</span>',
+ ins:'GPU0 never idles — instantly picks up mb2 after handing mb1 to GPU1.',
+ m1:['x₁','z₁','a₁'],m1f:[],
+ m2:['x₂'],m2f:[],
+ m3:[],m3f:[]},
+
+// Step 3
+{n:3,title:'mb1→C3 (GPU2). mb2→C2 (GPU1). mb3 enters C1 (GPU0). 3 GPUs busy.',
+ phase:'WARMUP',pc:'#2563eb',pb:'rgba(37,99,235,.2)',
+ p1:[2,2,1,0,0,0,0,0], a1:{c:3,d:'fwd'},
+ p2:[2,1,0,0,0,0,0,0], a2:{c:2,d:'fwd'},
+ p3:[1,0,0,0,0,0,0,0], a3:{c:1,d:'fwd'},
+ w1:'GPU2 gets mb1 → C3. Stores z₂,a₂.',
+ w2:'GPU1 gets mb2 → C2. Stores z₁²,a₁².',
+ w3:'GPU0 picks up mb3 → C1. Stores x₃.',
+ fm:'mb1: z₃=<span class="bl">W₃</span>·a₂+b₃\nmb2: z₂²=<span class="cy">W₂</span>·a₁²+b₂\nmb3: z₁³=<span class="vi">W₁</span>·x₃+b₁ <span class="cm">← store x₃</span>',
+ ins:'Diagonal fill: each GPU 1 step behind the previous. 3 batches in flight.',
+ m1:['x₁','z₁','a₁','z₂','a₂'],m1f:[],
+ m2:['x₂','z₁²','a₁²'],m2f:[],
+ m3:['x₃'],m3f:[]},
+
+// Step 4 — all 4 GPUs busy
+{n:4,title:'mb1→C4 (GPU3). mb2→C3 (GPU2). mb3→C2 (GPU1). ALL 4 GPUs busy!',
+ phase:'WARMUP',pc:'#2563eb',pb:'rgba(37,99,235,.2)',
+ p1:[2,2,2,1,0,0,0,0], a1:{c:4,d:'fwd'},
+ p2:[2,2,1,0,0,0,0,0], a2:{c:3,d:'fwd'},
+ p3:[2,1,0,0,0,0,0,0], a3:{c:2,d:'fwd'},
+ w1:'GPU3 gets mb1 → C4. End of first half! mb1 loops back to GPU0 next.',
+ w2:'GPU2 gets mb2 → C3.',
+ w3:'GPU1 gets mb3 → C2.',
+ fm:'mb1: z₄=<span class="bl">W₄</span>·a₃+b₄ <span class="hl">→ loops back to GPU0 for C5</span>\nmb2: z₃²=<span class="cy">W₃</span>·a₂²+b₃\nmb3: z₂³=<span class="vi">W₂</span>·a₁³+b₂',
+ ins:'ALL 4 GPUs busy for the first time. mb1 about to loop back — the interleaving moment!',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃'],m1f:[],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²'],m2f:[],
+ m3:['x₃','z₁³','a₁³'],m3f:[]},
+
+// Step 5
+{n:5,title:'mb1→C5 GPU0 (2nd visit). mb2→C4 GPU3. mb3→C3 GPU2.',
+ phase:'WARMUP',pc:'#2563eb',pb:'rgba(37,99,235,.2)',
+ p1:[2,2,2,2,1,0,0,0], a1:{c:5,d:'fwd'},
+ p2:[2,2,2,1,0,0,0,0], a2:{c:4,d:'fwd'},
+ p3:[2,2,1,0,0,0,0,0], a3:{c:3,d:'fwd'},
+ w1:'GPU0 gets mb1 AGAIN for C5 (layers 9–10). 2nd visit — this is interleaving.',
+ w2:'GPU3 gets mb2 → C4. mb2 also about to loop back.',
+ w3:'GPU2 gets mb3 → C3.',
+ fm:'mb1: z₅=<span class="bl">W₅</span>·a₄+b₅ <span class="cm">(GPU0 2nd visit)</span>\nmb2: z₄²=<span class="cy">W₄</span>·a₃²+b₄ <span class="hl">→ loops back next</span>\nmb3: z₃³=<span class="vi">W₃</span>·a₂³+b₃',
+ ins:'All 3 batches on different GPUs simultaneously — no overlap conflicts.',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄'],m1f:[],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²'],m2f:[],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³'],m3f:[]},
+
+// Step 6
+{n:6,title:'mb1→C6 GPU1. mb2→C5 GPU0 (2nd). mb3→C4 GPU3.',
+ phase:'WARMUP',pc:'#2563eb',pb:'rgba(37,99,235,.2)',
+ p1:[2,2,2,2,2,1,0,0], a1:{c:6,d:'fwd'},
+ p2:[2,2,2,2,1,0,0,0], a2:{c:5,d:'fwd'},
+ p3:[2,2,2,1,0,0,0,0], a3:{c:4,d:'fwd'},
+ w1:'GPU1 gets mb1 → C6 (layers 11–12). 2nd visit for GPU1.',
+ w2:'GPU0 gets mb2 → C5. mb2 on its 2nd half.',
+ w3:'GPU3 gets mb3 → C4. mb3 ends first half — loops back next.',
+ fm:'mb1: z₆=<span class="bl">W₆</span>·a₅+b₆\nmb2: z₅²=<span class="cy">W₅</span>·a₄²+b₅ <span class="cm">(GPU0 2nd visit)</span>\nmb3: z₄³=<span class="vi">W₄</span>·a₃³+b₄ <span class="hl">→ loops back next</span>',
+ ins:'All 3 batches on second-half chunks simultaneously. Memory growing for all.',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄','z₅','a₅'],m1f:[],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²'],m2f:[],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³'],m3f:[]},
+
+// Step 7
+{n:7,title:'mb1→C7 GPU2. mb2→C6 GPU1. mb3→C5 GPU0 (2nd).',
+ phase:'WARMUP',pc:'#2563eb',pb:'rgba(37,99,235,.2)',
+ p1:[2,2,2,2,2,2,1,0], a1:{c:7,d:'fwd'},
+ p2:[2,2,2,2,2,1,0,0], a2:{c:6,d:'fwd'},
+ p3:[2,2,2,2,1,0,0,0], a3:{c:5,d:'fwd'},
+ w1:'GPU2 gets mb1 → C7 (layers 13–14). ONE chunk left. Memory at PEAK.',
+ w2:'GPU1 gets mb2 → C6.',
+ w3:'GPU0 gets mb3 → C5. mb3 on 2nd half.',
+ fm:'mb1: z₇=<span class="bl">W₇</span>·a₆+b₇ <span class="cm">← PEAK MEM for mb1 (14 tensors)</span>\nmb2: z₆²=<span class="cy">W₆</span>·a₅²+b₆\nmb3: z₅³=<span class="vi">W₅</span>·a₄³+b₅',
+ ins:'mb1 at PEAK memory. Every GPU busy. This is why 1F1B starts backward ASAP.',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄','z₅','a₅','z₆','a₆'],m1f:[],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²','z₅²','a₅²'],m2f:[],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³'],m3f:[]},
+
+// Step 8 — KEY STEP
+{n:8,title:'mb1→C8 GPU3: LOSS. mb2→C7 GPU2. mb3→C6 GPU1. 1F1B FIRES!',
+ phase:'STEADY',pc:'#059669',pb:'rgba(5,150,105,.2)',
+ p1:[2,2,2,2,2,2,2,1], a1:{c:8,d:'fwd'},
+ p2:[2,2,2,2,2,2,1,0], a2:{c:7,d:'fwd'},
+ p3:[2,2,2,2,2,1,0,0], a3:{c:6,d:'fwd'},
+ w1:'mb1 DONE with forward! Loss₁ computed. 1F1B: backward STARTS NOW at C8.',
+ w2:'GPU2 gets mb2 → C7. Almost done.',
+ w3:'GPU1 gets mb3 → C6.',
+ fm:'mb1: L₁=cross_entropy(ŷ,y) <span class="hl">= 2.34</span>\n<span class="gn">→ 1F1B rule: start mb1 backward NOW!</span>\nmb2: z₇²=<span class="cy">W₇</span>·a₆²+b₇\nmb3: z₆³=<span class="vi">W₆</span>·a₅³+b₆',
+ ins:'KEY MOMENT: mb1 fwd DONE → backward fires immediately. Meanwhile mb2 and mb3 still doing forward.',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄','z₅','a₅','z₆','a₆','z₇','a₇','L₁'],m1f:[],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²','z₅²','a₅²','z₆²','a₆²'],m2f:[],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³','z₅³','a₅³'],m3f:[]},
+
+// Step 9 — mb1 bwd C8, mb2 fwd C8 (GPU3 alternates), mb3→C7
+{n:9,title:'mb1 BWD C8 GPU3. mb2 FWD C8 GPU3 (loss). mb3→C7 GPU2.',
+ phase:'STEADY',pc:'#059669',pb:'rgba(5,150,105,.2)',
+ p1:[2,2,2,2,2,2,2,-1], a1:{c:8,d:'bwd'},
+ p2:[2,2,2,2,2,2,2,1],  a2:{c:8,d:'fwd'},
+ p3:[2,2,2,2,2,2,1,0],  a3:{c:7,d:'fwd'},
+ w1:'GPU3 does B2·1 at C8: seed gradient δ₈=ŷ−y. Uses a₇, then frees it.',
+ w2:'GPU3 ALSO completes mb2 fwd at C8 — Loss₂. mb2 bwd starts NEXT step.',
+ w3:'GPU2 gets mb3 → C7. One chunk left for mb3.',
+ fm:'mb1 bwd C8: δ₈=<span class="re">ŷ−y</span>, ∂L/∂W₈=δ₈·<span class="bl">a₇ᵀ</span> <span class="cm">FREE a₇</span>\nmb2 fwd C8: <span class="hl">L₂=2.61</span> <span class="gn">→ mb2 bwd starts next step</span>\nmb3 fwd C7: z₇³=<span class="vi">W₇</span>·a₆³+b₇',
+ ins:'GPU3 alternates: mb1 bwd → mb2 fwd → mb2 bwd → mb3 fwd → ... Perfect 1F1B rhythm.',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄','z₅','a₅','z₆','a₆','z₇','L₁'],m1f:['a₇'],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²','z₅²','a₅²','z₆²','a₆²','z₇²','a₇²','L₂'],m2f:[],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³','z₅³','a₅³','z₆³','a₆³'],m3f:[]},
+
+// Step 10 — THREE batches all in different stages
+{n:10,title:'mb1 bwd→C7 GPU2. mb2 bwd→C8 GPU3. mb3 fwd→C8 GPU3 (loss). THREE overlap!',
+ phase:'STEADY',pc:'#059669',pb:'rgba(5,150,105,.2)',
+ p1:[2,2,2,2,2,2,-1,-2], a1:{c:7,d:'bwd'},
+ p2:[2,2,2,2,2,2,2,-1],  a2:{c:8,d:'bwd'},
+ p3:[2,2,2,2,2,2,2,1],   a3:{c:8,d:'fwd'},
+ w1:'mb1 bwd at C7 GPU2. Uses z₆,a₆ → FREE them.',
+ w2:'mb2 bwd starts at C8 GPU3: seed δ₈²=ŷ²−y. Uses a₇² → FREE.',
+ w3:'GPU3 completes mb3 fwd at C8. Loss₃ computed! mb3 bwd starts next step.',
+ fm:'mb1 bwd C7: δ₇=∂L/∂a₇⊙ReLU\'(<span class="bl">z₆</span>) <span class="cm">FREE z₆,a₆</span>\nmb2 bwd C8: δ₈²=<span class="re">ŷ²−y</span> <span class="cm">FREE a₇²</span>\nmb3 fwd C8: <span class="hl">L₃=2.98</span> <span class="gn">→ mb3 bwd next!</span>',
+ ins:'PEAK OVERLAP: mb1 backward, mb2 backward, mb3 about to backward — all simultaneously on different GPUs!',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄','z₅','a₅','L₁'],m1f:['a₇','z₆','a₆'],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²','z₅²','a₅²','z₆²','a₆²','z₇²','L₂'],m2f:['a₇²'],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³','z₅³','a₅³','z₆³','a₆³','z₇³','a₇³','L₃'],m3f:[]},
+
+// Step 11
+{n:11,title:'mb1 bwd→C6 GPU1. mb2 bwd→C7 GPU2. mb3 bwd→C8 GPU3.',
+ phase:'STEADY',pc:'#059669',pb:'rgba(5,150,105,.2)',
+ p1:[2,2,2,2,2,-1,-2,-2], a1:{c:6,d:'bwd'},
+ p2:[2,2,2,2,2,2,-1,-2],  a2:{c:7,d:'bwd'},
+ p3:[2,2,2,2,2,2,2,-1],   a3:{c:8,d:'bwd'},
+ w1:'mb1 bwd C6 GPU1. Uses z₅,a₅ → FREE.',
+ w2:'mb2 bwd C7 GPU2. Uses z₆²,a₆² → FREE.',
+ w3:'mb3 bwd starts C8 GPU3. Seed gradient. Uses a₇³ → FREE.',
+ fm:'mb1 bwd C6: <span class="cm">FREE z₅,a₅</span>\nmb2 bwd C7: <span class="cm">FREE z₆²,a₆²</span>\nmb3 bwd C8: δ₈³=<span class="re">ŷ³−y</span> <span class="cm">FREE a₇³</span>',
+ ins:'ALL THREE batches doing backward simultaneously — each on a different GPU. No idle time!',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄','L₁'],m1f:['a₇','z₆','a₆','z₅','a₅'],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²','z₅²','a₅²','L₂'],m2f:['a₇²','z₆²','a₆²'],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³','z₅³','a₅³','z₆³','a₆³','z₇³','L₃'],m3f:['a₇³']},
+
+// Step 12
+{n:12,title:'mb1 bwd→C5 GPU0. mb2 bwd→C6 GPU1. mb3 bwd→C7 GPU2.',
+ phase:'STEADY',pc:'#059669',pb:'rgba(5,150,105,.2)',
+ p1:[2,2,2,2,-1,-2,-2,-2], a1:{c:5,d:'bwd'},
+ p2:[2,2,2,2,2,-1,-2,-2],  a2:{c:6,d:'bwd'},
+ p3:[2,2,2,2,2,2,-1,-2],   a3:{c:7,d:'bwd'},
+ w1:'mb1 bwd C5 GPU0. Uses z₄,a₄ → FREE.',
+ w2:'mb2 bwd C6 GPU1. Uses z₅²,a₅² → FREE.',
+ w3:'mb3 bwd C7 GPU2. Uses z₆³,a₆³ → FREE.',
+ fm:'mb1 bwd C5: <span class="cm">FREE z₄,a₄</span>\nmb2 bwd C6: <span class="cm">FREE z₅²,a₅²</span>\nmb3 bwd C7: <span class="cm">FREE z₆³,a₆³</span>',
+ ins:'Backward waves offset by 1 step each — same offset as their forward passes. Memory draining for all three.',
+ m1:['x₁','z₁','a₁','z₂','a₂','z₃','a₃','L₁'],m1f:['a₇','z₆','a₆','z₅','a₅','z₄','a₄'],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²','L₂'],m2f:['a₇²','z₆²','a₆²','z₅²','a₅²'],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³','z₅³','a₅³','L₃'],m3f:['a₇³','z₆³','a₆³']},
+
+// Step 13
+{n:13,title:'mb1 bwd→C4 GPU3. mb2 bwd→C5 GPU0. mb3 bwd→C6 GPU1.',
+ phase:'STEADY',pc:'#059669',pb:'rgba(5,150,105,.2)',
+ p1:[2,2,2,-1,-2,-2,-2,-2], a1:{c:4,d:'bwd'},
+ p2:[2,2,2,2,-1,-2,-2,-2],  a2:{c:5,d:'bwd'},
+ p3:[2,2,2,2,2,-1,-2,-2],   a3:{c:6,d:'bwd'},
+ w1:'mb1 bwd C4 GPU3 (enters first-half backward). Uses z₃,a₃ → FREE.',
+ w2:'mb2 bwd C5 GPU0. Uses z₄²,a₄² → FREE.',
+ w3:'mb3 bwd C6 GPU1. Uses z₅³,a₅³ → FREE.',
+ fm:'mb1 bwd C4: <span class="cm">FREE z₃,a₃</span>\nmb2 bwd C5: <span class="cm">FREE z₄²,a₄²</span>\nmb3 bwd C6: <span class="cm">FREE z₅³,a₅³</span>',
+ ins:'All three entering first-half backward. Memory shrinking rapidly toward O(P).',
+ m1:['x₁','z₁','a₁','z₂','a₂','L₁'],m1f:['a₇','z₆','a₆','z₅','a₅','z₄','a₄','z₃','a₃'],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','L₂'],m2f:['a₇²','z₆²','a₆²','z₅²','a₅²','z₄²','a₄²'],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³','L₃'],m3f:['a₇³','z₆³','a₆³','z₅³','a₅³']},
+
+// Step 14
+{n:14,title:'mb1 bwd→C3 GPU2. mb2 bwd→C4 GPU3. mb3 bwd→C5 GPU0.',
+ phase:'DRAIN',pc:'#dc2626',pb:'rgba(220,38,38,.2)',
+ p1:[2,2,-1,-2,-2,-2,-2,-2], a1:{c:3,d:'bwd'},
+ p2:[2,2,2,-1,-2,-2,-2,-2],  a2:{c:4,d:'bwd'},
+ p3:[2,2,2,2,-1,-2,-2,-2],   a3:{c:5,d:'bwd'},
+ w1:'mb1 bwd C3 GPU2. Uses z₂,a₂ → FREE. Only x₁,z₁,a₁ left for mb1.',
+ w2:'mb2 bwd C4 GPU3. Uses z₃²,a₃² → FREE.',
+ w3:'mb3 bwd C5 GPU0. Uses z₄³,a₄³ → FREE.',
+ fm:'mb1 bwd C3: <span class="cm">FREE z₂,a₂</span>\nmb2 bwd C4: <span class="cm">FREE z₃²,a₃²</span>\nmb3 bwd C5: <span class="cm">FREE z₄³,a₄³</span>',
+ ins:'Drain phase starting. mb1 almost done — only 2 chunks of backward left.',
+ m1:['x₁','z₁','a₁','L₁'],m1f:['a₇','z₆','a₆','z₅','a₅','z₄','a₄','z₃','a₃','z₂','a₂'],
+ m2:['x₂','z₁²','a₁²','z₂²','a₂²','L₂'],m2f:['a₇²','z₆²','a₆²','z₅²','a₅²','z₄²','a₄²','z₃²','a₃²'],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','L₃'],m3f:['a₇³','z₆³','a₆³','z₅³','a₅³','z₄³','a₄³']},
+
+// Step 15
+{n:15,title:'mb1 bwd→C2 GPU1. mb2 bwd→C3 GPU2. mb3 bwd→C4 GPU3.',
+ phase:'DRAIN',pc:'#dc2626',pb:'rgba(220,38,38,.2)',
+ p1:[2,-1,-2,-2,-2,-2,-2,-2], a1:{c:2,d:'bwd'},
+ p2:[2,2,-1,-2,-2,-2,-2,-2],  a2:{c:3,d:'bwd'},
+ p3:[2,2,2,-1,-2,-2,-2,-2],   a3:{c:4,d:'bwd'},
+ w1:'mb1 bwd C2 GPU1. Uses z₁,a₁ → FREE. Only x₁ + L₁ remain.',
+ w2:'mb2 bwd C3 GPU2. Uses z₂²,a₂² → FREE.',
+ w3:'mb3 bwd C4 GPU3. Uses z₃³,a₃³ → FREE.',
+ fm:'mb1 bwd C2: <span class="cm">FREE z₁,a₁</span>\nmb2 bwd C3: <span class="cm">FREE z₂²,a₂²</span>\nmb3 bwd C4: <span class="cm">FREE z₃³,a₃³</span>',
+ ins:'mb1 down to just x₁. One more step and mb1 is completely done.',
+ m1:['x₁','L₁'],m1f:['a₇','z₆','a₆','z₅','a₅','z₄','a₄','z₃','a₃','z₂','a₂','z₁','a₁'],
+ m2:['x₂','z₁²','a₁²','L₂'],m2f:['a₇²','z₆²','a₆²','z₅²','a₅²','z₄²','a₄²','z₃²','a₃²','z₂²','a₂²'],
+ m3:['x₃','z₁³','a₁³','z₂³','a₂³','L₃'],m3f:['a₇³','z₆³','a₆³','z₅³','a₅³','z₄³','a₄³','z₃³','a₃³']},
+
+// Step 16 — mb1 DONE
+{n:16,title:'mb1 bwd→C1 GPU0. MB1 FULLY DONE ✓. mb2 bwd→C2 GPU1. mb3 bwd→C3 GPU2.',
+ phase:'DRAIN',pc:'#dc2626',pb:'rgba(220,38,38,.2)',
+ p1:[-1,-2,-2,-2,-2,-2,-2,-2], a1:{c:1,d:'bwd'},
+ p2:[2,-1,-2,-2,-2,-2,-2,-2],  a2:{c:2,d:'bwd'},
+ p3:[2,2,-1,-2,-2,-2,-2,-2],   a3:{c:3,d:'bwd'},
+ w1:'LAST step for mb1. Uses x₁ → ∂L/∂W₁. ALL done. Weights W₁–W₈ updated for mb1.',
+ w2:'mb2 bwd C2 GPU1. Uses z₁²,a₁² → FREE.',
+ w3:'mb3 bwd C3 GPU2. Uses z₂³,a₂³ → FREE.',
+ fm:'mb1 bwd C1: ∂L/∂W₁=δ₁·<span class="bl">x₁ᵀ</span> <span class="cm">FREE x₁ ✓</span>\n<span class="gn">W₁–W₈ updated for mb1 ✓  mb1 DONE!</span>\nmb2 bwd C2: <span class="cm">FREE z₁²,a₁²</span>\nmb3 bwd C3: <span class="cm">FREE z₂³,a₂³</span>',
+ ins:'mb1 FULLY DONE. GPU0 is now free to accept mb4. The pipeline keeps flowing.',
+ m1:[],m1f:['ALL mb1 freed'],
+ m2:['x₂','L₂'],m2f:['a₇²','z₆²','a₆²','z₅²','a₅²','z₄²','a₄²','z₃²','a₃²','z₂²','a₂²','z₁²','a₁²'],
+ m3:['x₃','z₁³','a₁³','L₃'],m3f:['a₇³','z₆³','a₆³','z₅³','a₅³','z₄³','a₄³','z₃³','a₃³','z₂³','a₂³']},
+
+// Step 17 — mb2 DONE
+{n:17,title:'MB2 FULLY DONE ✓. mb3 bwd→C2 GPU1.',
+ phase:'DRAIN',pc:'#dc2626',pb:'rgba(220,38,38,.2)',
+ p1:[-2,-2,-2,-2,-2,-2,-2,-2], a1:null,
+ p2:[-1,-2,-2,-2,-2,-2,-2,-2], a2:{c:1,d:'bwd'},
+ p3:[2,-1,-2,-2,-2,-2,-2,-2],  a3:{c:2,d:'bwd'},
+ w1:'mb1 all done. Weights updated.',
+ w2:'LAST step for mb2. Uses x₂ → ∂L/∂W₁ for mb2. DONE.',
+ w3:'mb3 bwd C2 GPU1. Uses z₁³,a₁³ → FREE.',
+ fm:'mb2 bwd C1: ∂L/∂W₁=δ₁²·<span class="cy">x₂ᵀ</span> <span class="cm">FREE x₂ ✓</span>\n<span class="gn">W₁–W₈ updated for mb2 ✓  mb2 DONE!</span>\nmb3 bwd C2: <span class="cm">FREE z₁³,a₁³</span>',
+ ins:'mb2 done. Only mb3 remaining — one final step.',
+ m1:[],m1f:['ALL'],
+ m2:[],m2f:['ALL mb2 freed'],
+ m3:['x₃','L₃'],m3f:['a₇³','z₆³','a₆³','z₅³','a₅³','z₄³','a₄³','z₃³','a₃³','z₂³','a₂³','z₁³','a₁³']},
+
+// Step 18 — mb3 DONE
+{n:18,title:'MB3 FULLY DONE ✓. All three batches complete. Step complete!',
+ phase:'DRAIN',pc:'#dc2626',pb:'rgba(220,38,38,.2)',
+ p1:[-2,-2,-2,-2,-2,-2,-2,-2], a1:null,
+ p2:[-2,-2,-2,-2,-2,-2,-2,-2], a2:null,
+ p3:[-1,-2,-2,-2,-2,-2,-2,-2], a3:{c:1,d:'bwd'},
+ w1:'mb1 fully done. Weights updated.',
+ w2:'mb2 fully done. Weights updated.',
+ w3:'LAST step for mb3. Uses x₃. ALL done. Weights updated for mb3.',
+ fm:'mb3 bwd C1: ∂L/∂W₁=δ₁³·<span class="vi">x₃ᵀ</span> <span class="cm">FREE x₃ ✓</span>\n<span class="gn">W₁–W₈ updated for mb3 ✓</span>\n<span class="hl">All 3 micro-batches DONE. Full step complete!</span>',
+ ins:'Three micro-batches processed with full pipeline overlap. Only 3 startup bubbles wasted. Bubble ratio = (P−1)/(M·v) = 3/6 = 50% → with more batches approaches 0.',
+ m1:[],m1f:['ALL'],
+ m2:[],m2f:['ALL'],
+ m3:[],m3f:['ALL mb3 freed']}
+];
+
+const MKEYS1=['x₁','z₁','a₁','z₂','a₂','z₃','a₃','z₄','a₄','z₅','a₅','z₆','a₆','z₇','a₇','L₁'];
+const MKEYS2=['x₂','z₁²','a₁²','z₂²','a₂²','z₃²','a₃²','z₄²','a₄²','z₅²','a₅²','z₆²','a₆²','z₇²','a₇²','L₂'];
+const MKEYS3=['x₃','z₁³','a₁³','z₂³','a₂³','z₃³','a₃³','z₄³','a₄³','z₅³','a₅³','z₆³','a₆³','z₇³','a₇³','L₃'];
+
+let cur=0,playing=false,timer=null;
+
+function cellStyle(p, isActive, mbIdx) {
+  // mbIdx: 0=mb1,1=mb2,2=mb3
+  const fwdColors=['#2563eb','#0891b2','#7c3aed'];
+  const bwdColors=['#dc2626','#d97706','#059669'];
+  const fwdDim=['rgba(37,99,235,.3)','rgba(8,145,178,.3)','rgba(124,58,237,.3)'];
+  const bwdDim=['rgba(220,38,38,.25)','rgba(217,119,6,.25)','rgba(5,150,105,.25)'];
+
+  if(p===0) return {bg:'rgba(255,255,255,.02)',bd:'2px dashed #1a2540',cl:'#1a2540'};
+  if(p===2) return {bg:fwdDim[mbIdx],bd:'1px solid '+fwdColors[mbIdx]+'55',cl:'#fff'};
+  if(p===-2) return {bg:bwdDim[mbIdx],bd:'1px solid '+bwdColors[mbIdx]+'55',cl:'#fff'};
+  if((p===1||p===-1)&&isActive) return {bg:p===1?fwdColors[mbIdx]:bwdColors[mbIdx],bd:'none',cl:'#fff'};
+  return {bg:'rgba(255,255,255,.02)',bd:'2px dashed #1a2540',cl:'#1a2540'};
+}
+
+function renderMbRow(prog, active, mbIdx, label, labelColor) {
+  const fwdLabels=['fwd✓','fwd✓','fwd✓'];
+  const bwdLabels=['bwd✓','bwd✓','bwd✓'];
+  let html='<div style="margin-bottom:3px;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:700;color:'+labelColor+'">'+label+'</div>';
+  html+='<div class="pipe-row"><div class="glbl"></div>';
+  for(let i=0;i<8;i++){
+    const ci=i+1,p=prog[i],isAct=active&&active.c===ci;
+    const st=cellStyle(p,isAct,mbIdx);
+    const bot=p===2?'fwd✓':p===-2?'bwd✓':isAct?(p===1?'▶fwd':'◀bwd'):'';
+    if(i>0) html+='<div class="harrow">→</div>';
+    html+='<div class="pcell'+(isAct?' hl':'')+'" style="background:'+st.bg+';border:'+st.bd+';color:'+st.cl+'">'+CLBL[i]+'<small>'+GNAME[CGPU[i]]+'</small><small>'+bot+'</small></div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+function render(){
+  const s=S[cur];
+  const canvas=document.getElementById('canvas');
+  document.getElementById('sc').textContent='Step '+s.n+' / '+S.length;
+  document.getElementById('pf').style.width=(((cur+1)/S.length)*100)+'%';
+
+  let html='';
+
+  // Step header
+  html+='<div class="sh">';
+  html+='<div class="sh-badge">Step '+s.n+' / '+S.length+'</div>';
+  html+='<div class="sh-title">'+s.title+'</div>';
+  html+='<div class="sh-phase" style="background:'+s.pb+';color:'+s.pc+'">'+s.phase+'</div>';
+  html+='</div>';
+
+  // GPU assignment header
+  html+='<div class="slbl">GPU Assignment (fixed throughout)</div>';
+  html+='<div class="gpu-row"><div class="glbl"></div>';
+  for(let i=0;i<8;i++){
+    const gc=['var(--g0)','var(--g1)','var(--g2)','var(--g3)'][CGPU[i]];
+    if(i>0)html+='<div class="harrow"></div>';
+    html+='<div class="gpu-slot" style="background:'+gc+';width:76px;">'+CLBL[i]+'<br>'+GNAME[CGPU[i]]+'</div>';
+  }
+  html+='</div>';
+
+  // Pipeline rows for all 3 batches
+  html+='<div class="slbl">Pipeline — Three Micro-batches Simultaneously</div>';
+  html+=renderMbRow(s.p1,s.a1,0,'MB1 (images 1–32)','#60a5fa');
+  html+=renderMbRow(s.p2,s.a2,1,'MB2 (images 33–64)','#22d3ee');
+  html+=renderMbRow(s.p3,s.a3,2,'MB3 (images 65–96)','#c4b5fd');
+
+  // Explainer 3-col
+  html+='<div class="slbl">What Each Batch is Doing This Step</div>';
+  html+='<div class="exp3">';
+
+  const exps=[
+    {color:'#2563eb',label:'MB1',active:s.a1,why:s.w1},
+    {color:'#0891b2',label:'MB2',active:s.a2,why:s.w2},
+    {color:'#7c3aed',label:'MB3',active:s.a3,why:s.w3}
+  ];
+  exps.forEach(function(e){
+    html+='<div class="exp-box" style="border-color:'+e.color+'">';
+    html+='<div class="exp-lbl" style="color:'+e.color+'">'+e.label+'</div>';
+    html+='<div class="exp-op" style="color:'+e.color+'">'+(e.active?'GPU'+e.active.c%4+' · C'+e.active.c+' · '+e.active.d.toUpperCase():e.label+' DONE ✓')+'</div>';
+    html+='<div class="exp-why">'+e.why+'</div>';
+    html+='</div>';
+  });
+  html+='</div>'; // exp3
+
+  // Formula + Insight
+  html+='<div class="fm">'+s.fm+'</div>';
+  html+='<div class="insight"><b>KEY:</b> '+s.ins+'</div>';
+
+  // Memory 3-col
+  html+='<div class="slbl">Activation Memory — Each Batch</div>';
+  html+='<div class="mem3">';
+
+  function memCol(keys, alive, freed, cls, label, labelColor) {
+    let h='<div><div class="mem-col-lbl" style="color:'+labelColor+'">'+label+' ('+alive.length+' tensors)</div><div class="mem-chips">';
+    const allDone=freed.includes('ALL mb1 freed')||freed.includes('ALL mb2 freed')||freed.includes('ALL mb3 freed')||freed.includes('ALL');
+    keys.forEach(function(k){
+      let c='pe';
+      if(allDone) c='fr';
+      else if(alive.includes(k)) c=cls;
+      else if(freed.includes(k)) c='fr';
+      h+='<div class="mc '+c+'">'+k+'</div>';
+    });
+    h+='</div></div>';
+    return h;
+  }
+
+  html+=memCol(MKEYS1,s.m1,s.m1f,'a1','MB1','#60a5fa');
+  html+=memCol(MKEYS2,s.m2,s.m2f,'a2','MB2','#22d3ee');
+  html+=memCol(MKEYS3,s.m3,s.m3f,'a3','MB3','#c4b5fd');
+  html+='</div>'; // mem3
+
+  canvas.innerHTML=html;
+}
+
+function step(d){stopPlay();var n=cur+d;if(n>=0&&n<S.length){cur=n;render();}}
+function rst(){stopPlay();cur=0;render();}
+function tog(){if(playing)stopPlay();else startPlay();}
+function startPlay(){playing=true;document.getElementById('pb').textContent='⏸ Pause';document.getElementById('pb').style.background='#b91c1c';adv();}
+function stopPlay(){playing=false;clearTimeout(timer);document.getElementById('pb').textContent='▶ Play';document.getElementById('pb').style.background='var(--mb1f)';}
+function adv(){if(!playing)return;if(cur<S.length-1){cur++;render();timer=setTimeout(adv,parseInt(document.getElementById('spd').value));}else stopPlay();}
+
+render();
+</script>
+</body>
+</html>

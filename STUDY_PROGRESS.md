@@ -17,7 +17,7 @@ Last updated: June 13, 2026
 - Textbook reading: Sutton and Barto Sections 1.1-1.4
 - Next action: complete a diagnostic, learn the agent-environment idea, and
   classify practical problems as RL or non-RL
-- Exam date: assumed June 15, 2026; awaiting confirmation
+- Exam date: June 21, 2026, 09:00 AM
 
 ## Topic Tracker
 

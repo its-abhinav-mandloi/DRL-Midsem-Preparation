@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Monte Carlo Control and Exploration</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f8ff;padding:25px;line-height:1.6;}
+.box{background:white;padding:20px;margin-bottom:20px;border-radius:12px;box-shadow:0 3px 10px #bbb;}
+h1{color:#1f4e79;} h2{color:#c0392b;} h3{color:#7d3c98;}
+.formula{background:#fff3cd;padding:12px;border-left:6px solid orange;margin:10px 0;font-size:20px;}
+.good{background:#d5f5e3;padding:12px;border-left:6px solid green;}
+.bad{background:#f8d7da;padding:12px;border-left:6px solid red;}
+.code{background:#222;color:#00ff99;padding:14px;border-radius:8px;font-family:monospace;font-size:17px;}
+table{width:100%;border-collapse:collapse;margin-top:10px;}
+th,td{border:1px solid #999;padding:10px;text-align:center;}
+th{background:#d6eaf8;}
+.grid{text-align:center;font-family:monospace;font-size:24px;background:#eef5ff;padding:20px;border-radius:10px;}
+.state{display:inline-block;border:3px solid #333;background:white;padding:14px 22px;margin:5px;border-radius:8px;font-weight:bold;}
+.arrow{font-size:28px;color:#e67e22;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h1>Must Explore: Monte Carlo Control</h1>
+
+<p>
+These slides explain why an RL agent should not always choose the currently best-looking action.
+It must sometimes try other actions. This is called <b>exploration</b>.
+</p>
+
+<div class="bad">
+If the agent does not explore, it may get stuck in a local optimum.
+</div>
+</div>
+
+<div class="box">
+<h2>Slide 1: Hard Policy vs Soft Policy</h2>
+
+<h3>Hard Policy</h3>
+
+<div class="formula">
+π(s) = a
+</div>
+
+<p>
+This means: for every state <b>s</b>, the policy selects exactly one action <b>a</b>.
+</p>
+
+<div class="code">
+At state w:<br>
+π(w) = West
+</div>
+
+<p>
+So the agent always takes West from w.
+</p>
+
+<div class="bad">
+Problem: If West is not the best action, the agent may never discover the better action.
+</div>
+
+<h3>Soft Policy</h3>
+
+<div class="formula">
+π(a|s) ∈ [0,1]
+</div>
+
+<p>
+This means: from a state, the policy gives a probability to each action.
+</p>
+
+<div class="code">
+π(West | w) = 0.8<br>
+π(East | w) = 0.1<br>
+π(North | w) = 0.1
+</div>
+
+<p>
+So the agent usually chooses the best action, but sometimes explores other actions.
+</p>
+
+<div class="good">
+Soft policy allows exploration.
+</div>
+</div>
+
+<div class="box">
+<h2>Why Should π(a|s) > 0 Initially?</h2>
+
+<p>
+At the beginning, the agent does not know which action is best.
+So every action should have some chance of being selected.
+</p>
+
+<div class="formula">
+∀a, π(a|s) &gt; 0
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="code">
+Every action must be tried at least sometimes.
+</div>
+
+<p>
+Later, after learning, the policy can gradually become more greedy.
+</p>
+
+<div class="good">
+Beginning: explore more<br>
+Later: exploit more
+</div>
+</div>
+
+<div class="box">
+<h2>ε-Greedy Policy</h2>
+
+<p>
+ε-greedy is a simple exploration method.
+</p>
+
+<div class="formula">
+With probability ε: choose random action
+</div>
+
+<div class="formula">
+With probability 1 - ε: choose best known action
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="code">
+ε = 0.1
+</div>
+
+<p>
+Then:
+</p>
+
+<div class="code">
+90% time: choose greedy/best action<br>
+10% time: choose random action
+</div>
+</div>
+
+<div class="box">
+<h2>Probability Formula</h2>
+
+<p>
+Let:
+</p>
+
+<div class="formula">
+A* = best action according to current Q-values
+</div>
+
+<p>
+For non-best actions:</p>
+
+<div class="formula">
+π(a|s) = ε / |A(s)|
+</div>
+
+<p>
+For the best action:</p>
+
+<div class="formula">
+π(A*|s) = 1 - ε + ε / |A(s)|
+</div>
+
+<p>
+Here <b>|A(s)|</b> means number of possible actions from state s.
+</p>
+
+<h3>Example</h3>
+
+<p>If there are 4 actions and ε = 0.1:</p>
+
+<div class="formula">
+ε / |A(s)| = 0.1 / 4 = 0.025
+</div>
+
+<p>Each action gets random exploration probability 0.025.</p>
+
+<p>The greedy action gets:</p>
+
+<div class="formula">
+1 - 0.1 + 0.025 = 0.925
+</div>
+
+<table>
+<tr>
+<th>Action Type</th>
+<th>Probability</th>
+</tr>
+<tr>
+<td>Best action</td>
+<td>0.925</td>
+</tr>
+<tr>
+<td>Other action 1</td>
+<td>0.025</td>
+</tr>
+<tr>
+<td>Other action 2</td>
+<td>0.025</td>
+</tr>
+<tr>
+<td>Other action 3</td>
+<td>0.025</td>
+</tr>
+</table>
+</div>
+
+<div class="box">
+<h1>Slide 2: MC Control Example</h1>
+
+<p>
+The second slide shows how Monte Carlo Control works with Q-values, returns, and ε-soft policy.
+</p>
+</div>
+
+<div class="box">
+<h2>Environment</h2>
+
+<div class="grid">
+<span class="state">w<br><span style="color:red;">-100</span></span>
+<span class="arrow">→</span>
+<span class="state">x</span>
+<span class="arrow">→</span>
+<span class="state">y</span>
+<span class="arrow">→</span>
+<span class="state">z<br><span style="color:green;">+10</span></span>
+</div>
+
+<p>
+Discount factor:
+</p>
+
+<div class="formula">
+γ = 0.9
+</div>
+
+<p>
+Meaning future rewards are slightly discounted.
+</p>
+
+<div class="formula">
+Future reward value = γ × future reward
+</div>
+</div>
+
+<div class="box">
+<h2>What is Q?</h2>
+
+<p>
+Q-value means value of taking an action from a state.
+</p>
+
+<div class="formula">
+Q(s,a)
+</div>
+
+<p>
+It answers:
+</p>
+
+<div class="good">
+If I am in state s and take action a, how much total reward can I expect?
+</div>
+
+<p>
+In the slide, the Q-values are shown like this:
+</p>
+
+<table>
+<tr>
+<th>State</th>
+<th>Q-value</th>
+</tr>
+<tr>
+<td>w</td>
+<td>5</td>
+</tr>
+<tr>
+<td>x</td>
+<td>4.3</td>
+</tr>
+<tr>
+<td>y</td>
+<td>2.1</td>
+</tr>
+<tr>
+<td>z</td>
+<td>0</td>
+</tr>
+</table>
+</div>
+
+<div class="box">
+<h2>What is Returns?</h2>
+
+<p>
+Returns store all observed returns for each state-action pair.
+</p>
+
+<div class="formula">
+Returns(s,a) = list of observed returns
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="code">
+Returns(w, action) = [5, 6, 4]
+</div>
+
+<p>
+Then:
+</p>
+
+<div class="formula">
+Q(w, action) = average(5,6,4) = 5
+</div>
+
+<div class="good">
+Monte Carlo updates Q by averaging returns.
+</div>
+</div>
+
+<div class="box">
+<h2>What is π(a|s)?</h2>
+
+<p>
+π(a|s) is the probability of choosing action a in state s.
+</p>
+
+<div class="formula">
+π(a|s) = probability of action a from state s
+</div>
+
+<p>
+In MC control, the policy is ε-soft:
+</p>
+
+<div class="formula">
+π(a|s) = mostly greedy + sometimes random
+</div>
+</div>
+
+<div class="box">
+<h1>Algorithm: On-Policy First-Visit MC Control</h1>
+
+<p>
+Now let us explain the algorithm line by line.
+</p>
+</div>
+
+<div class="box">
+<h2>Line 1: Initialize Q</h2>
+
+<div class="code">
+Initialize, for all s ∈ S, a ∈ A(s):<br>
+Q(s,a) ← arbitrary
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+For every state-action pair, assign some initial Q-value.
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="code">
+Q(w,East) = 0<br>
+Q(w,West) = 0<br>
+Q(x,East) = 0
+</div>
+</div>
+
+<div class="box">
+<h2>Line 2: Initialize Returns</h2>
+
+<div class="code">
+Returns(s,a) ← empty list
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+For every state-action pair, create an empty list to store observed returns.
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="code">
+Returns(w,East) = []<br>
+Returns(x,East) = []<br>
+Returns(y,East) = []
+</div>
+</div>
+
+<div class="box">
+<h2>Line 3: Initialize Policy</h2>
+
+<div class="code">
+π(a|s) ← arbitrary ε-soft policy
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+Start with a policy that gives every action some non-zero probability.
+</div>
+
+<p>
+This is necessary because the agent must explore.
+</p>
+</div>
+
+<div class="box">
+<h2>Line 4: Repeat Forever</h2>
+
+<div class="code">
+Repeat forever:
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+Keep generating episodes and improving Q-values and policy.
+</div>
+</div>
+
+<div class="box">
+<h2>Line 5: Generate Episode</h2>
+
+<div class="code">
+(a) Generate an episode using π
+</div>
+
+<p>
+Meaning:
+</p>
+
+<p>
+The agent follows the current policy π and produces one full episode.
+</p>
+
+<div class="code">
+Example episode:<br>
+w → x → y → z → exit
+</div>
+
+<p>
+During the episode, rewards are collected.
+</p>
+</div>
+
+<div class="box">
+<h2>Line 6: For Each State-Action Pair in Episode</h2>
+
+<div class="code">
+(b) For each pair s,a appearing in the episode:
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+Look at each state-action pair that occurred during the episode.
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="code">
+(w,East)<br>
+(x,East)<br>
+(y,East)
+</div>
+</div>
+
+<div class="box">
+<h2>Line 7: Compute Return G</h2>
+
+<div class="code">
+G ← return that follows the first occurrence of s,a
+</div>
+
+<p>
+Meaning:
+</p>
+
+<p>
+Find the first time this state-action pair appeared. Then calculate total discounted reward from that point.
+</p>
+
+<div class="formula">
+G = R₁ + γR₂ + γ²R₃ + ...
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="code">
+If rewards after (w,East) are:<br>
+0, 0, +10
+</div>
+
+<div class="formula">
+G = 0 + 0.9(0) + 0.9²(10)
+</div>
+
+<div class="formula">
+G = 8.1
+</div>
+</div>
+
+<div class="box">
+<h2>Line 8: Store Return</h2>
+
+<div class="code">
+Append G to Returns(s,a)
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+Add the newly observed return into the return list.
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="code">
+Returns(w,East) = [8.1]
+</div>
+
+<p>
+After more episodes:
+</p>
+
+<div class="code">
+Returns(w,East) = [8.1, 7.9, 8.3]
+</div>
+</div>
+
+<div class="box">
+<h2>Line 9: Update Q-value</h2>
+
+<div class="code">
+Q(s,a) ← average(Returns(s,a))
+</div>
+
+<p>
+Meaning:
+</p>
+
+<p>
+The Q-value becomes the average of all returns observed for that state-action pair.
+</p>
+
+<div class="formula">
+Q(s,a) = average of Returns(s,a)
+</div>
+
+<p>
+Example:
+</p>
+
+<div class="formula">
+Q(w,East) = average(8.1, 7.9, 8.3)
+</div>
+
+<div class="formula">
+Q(w,East) = 8.1
+</div>
+</div>
+
+<div class="box">
+<h2>Line 10: Improve Policy</h2>
+
+<div class="code">
+(c) For each s in the episode:<br>
+A* ← argmax_a Q(s,a)
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+Find the action with the highest Q-value from state s.
+</div>
+
+<p>
+Example:
+</p>
+
+<table>
+<tr>
+<th>Action from w</th>
+<th>Q-value</th>
+</tr>
+<tr>
+<td>West</td>
+<td>1</td>
+</tr>
+<tr>
+<td>East</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>North</td>
+<td>-1</td>
+</tr>
+</table>
+
+<p>
+Best action:
+</p>
+
+<div class="formula">
+A* = East
+</div>
+</div>
+
+<div class="box">
+<h2>Line 11: Assign ε-Soft Probabilities</h2>
+
+<div class="code">
+For all a ∈ A(s):<br>
+π(a|s) ← 1 - ε + ε/|A(s)|, if a = A*<br>
+π(a|s) ← ε/|A(s)|, if a ≠ A*
+</div>
+
+<p>
+Meaning:
+</p>
+
+<div class="good">
+Give highest probability to the best action, but still give small probability to other actions.
+</div>
+
+<p>
+This keeps exploration alive.
+</p>
+</div>
+
+<div class="box">
+<h2>Complete Intuition of the Algorithm</h2>
+
+<table>
+<tr>
+<th>Step</th>
+<th>Meaning</th>
+</tr>
+<tr>
+<td>1</td>
+<td>Start with random Q-values</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Generate an episode using current policy</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Compute returns from first visits</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Average returns to update Q</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Choose best action using Q</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Update policy to be mostly greedy but still exploratory</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Repeat many times</td>
+</tr>
+</table>
+</div>
+
+<div class="box">
+<h2>Why This Solves the Exploration Problem</h2>
+
+<p>
+Earlier, the agent may choose a small reward path:
+</p>
+
+<div class="code">
+w → u → exit = +1
+</div>
+
+<p>
+But with ε-soft policy, it sometimes tries another action:
+</p>
+
+<div class="code">
+w → x → y → exit = +10
+</div>
+
+<p>
+Once it discovers the better path, Q-value changes:
+</p>
+
+<div class="formula">
+Q(w,East) becomes high
+</div>
+
+<p>
+Then the policy changes:
+</p>
+
+<div class="formula">
+π(w) prefers East
+</div>
+
+<div class="good">
+So exploration helps the agent escape local optimum and find global optimum.
+</div>
+</div>
+
+<div class="box">
+<h2>Final Summary</h2>
+
+<div class="good">
+Monte Carlo Control learns action values Q(s,a) from complete episodes.
+</div>
+
+<br>
+
+<div class="good">
+It improves the policy using the best Q-value action.
+</div>
+
+<br>
+
+<div class="good">
+But it keeps ε exploration so that the agent does not get stuck.
+</div>
+
+<br>
+
+<div class="bad">
+Without exploration, the agent may repeatedly choose a small reward action and miss the best reward.
+</div>
+
+</div>
+
+</body>
+</html>
