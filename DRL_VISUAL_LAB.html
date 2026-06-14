@@ -623,6 +623,206 @@
       font-size: 0.88rem;
     }
 
+    .explainer-shell {
+      display: grid;
+      grid-template-columns: 1.45fr 0.9fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .explainer-stage {
+      min-height: 760px;
+    }
+
+    .explainer-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .explainer-progress {
+      height: 10px;
+      margin-top: 1rem;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .explainer-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      transition: width 280ms ease;
+    }
+
+    .explainer-scene {
+      min-height: 540px;
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(7, 17, 31, 0.52);
+    }
+
+    .explainer-layout {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .mini-card {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(7, 17, 31, 0.45);
+    }
+
+    .mini-card h4 {
+      margin: 0 0 0.5rem;
+      font-size: 1.02rem;
+    }
+
+    .deep-grid-3,
+    .deep-grid-2 {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .deep-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .deep-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .deep-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--muted);
+    }
+
+    .deep-list li + li {
+      margin-top: 0.42rem;
+    }
+
+    .scene-chooser {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .scene-choice {
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 0.9rem;
+      color: var(--text);
+      background: rgba(7, 17, 31, 0.42);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .scene-choice.active {
+      color: #06101d;
+      background: var(--cyan);
+    }
+
+    .scene-choice small {
+      display: block;
+      margin-top: 0.18rem;
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    .lesson-loop {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .loop-box {
+      min-height: 110px;
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(7, 17, 31, 0.55);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .loop-box strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 1rem;
+    }
+
+    .timeline-stack {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .timeline-step {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 0.7rem;
+      align-items: start;
+    }
+
+    .time-pill {
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--yellow);
+      background: rgba(255, 209, 102, 0.08);
+      font-weight: 700;
+    }
+
+    .impact-box {
+      padding: 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(7, 17, 31, 0.52);
+      color: var(--muted);
+    }
+
+    .pill-select {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .topic-roadmap {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .topic-chip {
+      padding: 0.8rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(7, 17, 31, 0.45);
+      color: var(--muted);
+    }
+
+    .topic-chip strong {
+      display: block;
+      color: var(--text);
+    }
+
+    .topic-chip.available {
+      border-color: rgba(94, 230, 168, 0.35);
+      background: rgba(94, 230, 168, 0.06);
+    }
+
+    .answer-box {
+      white-space: pre-wrap;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      color: #d9f1ff;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -659,6 +859,13 @@
       .metric-grid {
         grid-template-columns: repeat(2, 1fr);
       }
+
+      .explainer-shell,
+      .deep-grid-3,
+      .deep-grid-2,
+      .lesson-loop {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 620px) {
@@ -680,6 +887,14 @@
 
       .metric-grid {
         grid-template-columns: 1fr 1fr;
+      }
+
+      .explainer-stage {
+        min-height: auto;
+      }
+
+      .explainer-scene {
+        min-height: auto;
       }
     }
   </style>
@@ -706,6 +921,7 @@
 
     <nav class="tabs" aria-label="Visual lab sections" role="tablist">
       <button class="tab" role="tab" aria-selected="true" aria-controls="overview">Concept Map</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="deep">Deep Explainers</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="bandit">Bandit Lab</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="dp">Bellman + DP</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="mccontrol">On-Policy MC</button>
@@ -761,6 +977,100 @@
             Exam habit: before writing an update, identify the target. DP uses an
             expected backup, while MC uses a complete sampled return. Off-policy
             methods and TD are outside the revised mid-semester scope.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="deep" role="tabpanel">
+      <div class="grid">
+        <article class="card span-12">
+          <p class="eyebrow">Animation explained topics</p>
+          <h2>Deep details for understanding before memorizing formulas</h2>
+          <p class="sub">
+            Use this section like a mini teaching video inside the lab. Pick a topic,
+            play the scene sequence, pause to restate it in your own words, then return
+            to the interactive labs for the math and updates.
+          </p>
+        </article>
+
+        <article class="card span-12">
+          <div class="explainer-shell">
+            <div class="explainer-stage">
+              <div class="explainer-head">
+                <div>
+                  <p class="eyebrow" id="deep-scene-kicker">Scene 1</p>
+                  <h2 id="deep-scene-title">What kind of problem is RL solving?</h2>
+                  <p class="sub" id="deep-scene-subtitle">We start with intuition before notation.</p>
+                </div>
+                <div class="pill" id="deep-scene-counter">1 / 6</div>
+              </div>
+
+              <div class="controls" style="margin-top: 0">
+                <label class="pill-select">
+                  Topic
+                  <select id="deep-topic">
+                    <option value="rl-intro">Topic 1: Introduction to RL</option>
+                  </select>
+                </label>
+                <label class="pill-select">
+                  Auto-play speed
+                  <select id="deep-speed">
+                    <option value="8500">Slow and careful</option>
+                    <option value="6500" selected>Normal teaching pace</option>
+                    <option value="4200">Quick recap</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="actions">
+                <button id="deep-play">Play lesson</button>
+                <button id="deep-pause" class="secondary">Pause</button>
+                <button id="deep-restart" class="warn">Restart</button>
+                <button id="deep-open-page" class="secondary">Open full-page lesson</button>
+              </div>
+
+              <div class="explainer-progress">
+                <div class="explainer-progress-bar" id="deep-progress"></div>
+              </div>
+
+              <div class="explainer-scene" id="deep-scene"></div>
+            </div>
+
+            <aside>
+              <div class="mini-card">
+                <p class="eyebrow">Scene chooser</p>
+                <div class="scene-chooser" id="deep-scene-chooser"></div>
+              </div>
+
+              <div class="mini-card" style="margin-top: 1rem">
+                <p class="eyebrow">How to use</p>
+                <ul class="deep-list">
+                  <li>Play one scene, then pause and explain it aloud.</li>
+                  <li>Use this for conceptual clarity before going to the formulas.</li>
+                  <li>After Scene 4, classify three new scenarios by yourself.</li>
+                  <li>After Scene 6, write the answer closed-book.</li>
+                </ul>
+              </div>
+
+              <div class="mini-card" style="margin-top: 1rem">
+                <p class="eyebrow">Topic roadmap</p>
+                <div class="topic-roadmap">
+                  <div class="topic-chip available">
+                    <strong>Available now</strong>
+                    Introduction to RL: definition, loop, delayed consequences, applications.
+                  </div>
+                  <div class="topic-chip">
+                    <strong>Next good fit</strong>
+                    Multi-Armed Bandits: action values, exploration, optimistic values, UCB.
+                  </div>
+                  <div class="topic-chip">
+                    <strong>Then</strong>
+                    Finite MDPs and DP: returns, value functions, Bellman intuition, planning.
+                  </div>
+                </div>
+              </div>
+            </aside>
           </div>
         </article>
       </div>
@@ -1048,6 +1358,9 @@
         if (tab.getAttribute("aria-controls") === "bandit") {
           drawBanditChart();
         }
+        if (tab.getAttribute("aria-controls") === "deep") {
+          renderDeepScene();
+        }
       });
     });
 
@@ -1064,6 +1377,166 @@
     bindRange("#gamma", "#gamma-out");
     bindRange("#mc-epsilon", "#mc-epsilon-out");
     bindRange("#mc-gamma", "#mc-gamma-out");
+
+    // ---------------- Deep explainers ----------------
+    const deepTopics = {
+      "rl-intro": {
+        page: "./RL_INTRO_ANIMATED_EXPLAINER.html",
+        scenes: [
+          {
+            kicker: "Scene 1",
+            title: "What kind of problem is RL solving?",
+            subtitle: "We start with intuition before notation.",
+            chooser: "What RL is trying to solve",
+            html:
+              '<div class="explainer-layout">' +
+              '<div class="mini-card span-7"><p class="eyebrow">Intuition</p><h3>RL is about learning by acting, not only by being told.</h3><p class="sub">A delivery rider must choose actions, observe consequences, and gradually discover what improves long-term outcome. No teacher gives the correct action label at every moment.</p><ul class="deep-list"><li>The agent is not handed the right answer directly.</li><li>Each action changes the next situation.</li><li>Immediate reward can disagree with long-term benefit.</li></ul></div>' +
+              '<div class="mini-card span-5"><p class="eyebrow">Deep point</p><h3>Why this is not just prediction</h3><p class="sub">Prediction tasks often output one answer and stop. RL keeps living inside the consequence of earlier decisions, so sequential interaction is the heart of the topic.</p><div class="equation-list"><div class="equation">Prediction: output once</div><div class="equation">RL: act -> consequence -> next decision</div><div class="equation">Objective: maximize long-term reward</div></div></div>' +
+              '<div class="mini-card span-12"><p class="eyebrow">Food-delivery continuity</p><div class="deep-grid-3"><div class="mini-card"><h4>Agent</h4><p class="sub">The rider or the decision policy making choices.</p></div><div class="mini-card"><h4>Environment</h4><p class="sub">City roads, orders, traffic, weather, and battery usage.</p></div><div class="mini-card"><h4>Goal</h4><p class="sub">Maximize long-term earning, not just one immediate payout.</p></div></div></div>' +
+              '</div>'
+          },
+          {
+            kicker: "Scene 2",
+            title: "The agent-environment loop",
+            subtitle: "Now visualize the repeated interaction cycle.",
+            chooser: "State, action, reward, next state",
+            html:
+              '<div class="explainer-layout">' +
+              '<div class="mini-card span-12"><p class="eyebrow">Core mechanism</p><h3>The loop repeats at every decision step.</h3><div class="lesson-loop"><div class="loop-box"><div><strong>State S_t</strong>Current situation</div></div><div class="loop-box"><div><strong>Action A_t</strong>Decision now</div></div><div class="loop-box"><div><strong>Reward R_(t+1)</strong>Immediate feedback</div></div><div class="loop-box"><div><strong>Next state S_(t+1)</strong>New situation</div></div></div></div>' +
+              '<div class="mini-card span-7"><p class="eyebrow">Notation</p><table class="compare"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td><code>S_t</code></td><td>State or situation at time step <code>t</code>.</td></tr><tr><td><code>A_t</code></td><td>Action selected in that state.</td></tr><tr><td><code>R_(t+1)</code></td><td>Reward received after acting.</td></tr><tr><td><code>S_(t+1)</code></td><td>Next state produced by environment.</td></tr><tr><td><code>pi</code></td><td>Policy, the action-selection rule.</td></tr></tbody></table></div>' +
+              '<div class="mini-card span-5"><p class="eyebrow">Important distinction</p><h3>Reward is not a direct correct label.</h3><p class="sub">The reward tells how good the outcome was. It usually does not explicitly say which action was correct, so the agent must infer good behavior across repeated interaction.</p></div>' +
+              '</div>'
+          },
+          {
+            kicker: "Scene 3",
+            title: "Why delayed consequences matter",
+            subtitle: "This is the idea that most beginners miss first.",
+            chooser: "Why future consequence matters",
+            html:
+              '<div class="explainer-layout">' +
+              '<div class="mini-card span-6"><p class="eyebrow">Timeline</p><h3>An action can look good now and still be bad later.</h3><div class="timeline-stack"><div class="timeline-step"><div class="time-pill">t</div><div class="impact-box">Accept a small nearby order because it gives immediate reward +3.</div></div><div class="timeline-step"><div class="time-pill">t+1</div><div class="impact-box">The rider moves to a low-demand area and misses better orders.</div></div><div class="timeline-step"><div class="time-pill">t+2</div><div class="impact-box">Battery becomes low, forcing a bad future decision.</div></div><div class="timeline-step"><div class="time-pill">t+3</div><div class="impact-box">Total long-term outcome becomes worse than a different earlier choice.</div></div></div></div>' +
+              '<div class="mini-card span-6"><p class="eyebrow">Concept bridge</p><h3>This is why RL later uses return and value.</h3><p class="sub">Lesson 1 stays intuitive, but this scene explains why later chapters introduce return and value functions. Immediate reward alone is too short-sighted for a sequential world.</p><div class="formula">Immediate reward: R_(t+1)\nLater in the course: long-term accumulated reward\nThat is the conceptual reason behind return G_t.</div></div>' +
+              '<div class="mini-card span-12"><p class="eyebrow">Exam sentence</p><p class="sub">RL problems involve delayed consequences because an action can alter future states and future rewards, so the best immediate action need not be the best long-term action.</p></div>' +
+              '</div>'
+          },
+          {
+            kicker: "Scene 4",
+            title: "RL vs supervised vs unsupervised learning",
+            subtitle: "We compare the three so the boundaries become sharp.",
+            chooser: "RL vs supervised vs unsupervised",
+            html:
+              '<div class="explainer-layout">' +
+              '<div class="mini-card span-12"><div class="deep-grid-3"><div class="mini-card"><p class="eyebrow">Supervised</p><h4>The system is told the correct answer.</h4><ul class="deep-list"><li>Input-output pairs</li><li>Feedback is instructive</li><li>Usually not about sequential action choice</li></ul></div><div class="mini-card"><p class="eyebrow">Unsupervised</p><h4>The system looks for structure.</h4><ul class="deep-list"><li>No explicit labels</li><li>Clustering and latent patterns</li><li>Not mainly about acting in a changing world</li></ul></div><div class="mini-card"><p class="eyebrow">Reinforcement</p><h4>The system acts and learns from reward.</h4><ul class="deep-list"><li>Interaction with environment</li><li>Feedback is evaluative</li><li>Future consequences are central</li></ul></div></div></div>' +
+              '<div class="mini-card span-12"><p class="eyebrow">Fast classifier</p><div class="deep-grid-3"><div class="mini-card"><h4>Spam classifier</h4><p class="sub">Usually supervised, because the task is mapping email to label.</p></div><div class="mini-card"><h4>Customer clustering</h4><p class="sub">Usually unsupervised, because the goal is discovering groups.</p></div><div class="mini-card"><h4>Traffic light control</h4><p class="sub">RL, because current timings affect future congestion and reward.</p></div></div></div>' +
+              '</div>'
+          },
+          {
+            kicker: "Scene 5",
+            title: "Where RL is used in the real world",
+            subtitle: "Applications help make the abstract terms concrete.",
+            chooser: "Where RL actually fits",
+            html:
+              '<div class="explainer-layout">' +
+              '<div class="mini-card span-12"><p class="eyebrow">Applications</p><h3>Different domains, one common structure</h3><div class="deep-grid-2"><div class="mini-card"><h4>Games</h4><ul class="deep-list"><li>Actions change future board states.</li><li>Reward may arrive late as win or loss.</li><li>Planning matters.</li></ul></div><div class="mini-card"><h4>Robotics</h4><ul class="deep-list"><li>Movement changes physical state.</li><li>Reward can encode task success, energy, or safety.</li><li>Trial-and-error improves behavior.</li></ul></div><div class="mini-card"><h4>Recommendation</h4><ul class="deep-list"><li>Current suggestion affects future user behavior.</li><li>Reward may be clicks, watch time, or retention.</li><li>Exploration vs exploitation matters.</li></ul></div><div class="mini-card"><h4>Healthcare planning</h4><ul class="deep-list"><li>Treatment changes future patient state.</li><li>Rewards can reflect improvement and side effects.</li><li>Long-term outcome is crucial.</li></ul></div></div></div>' +
+              '<div class="mini-card span-12"><p class="eyebrow">Deep unifying rule</p><p class="sub">Across applications, the common pattern is repeated decisions, evaluative feedback, and actions that reshape future opportunities.</p></div>' +
+              '</div>'
+          },
+          {
+            kicker: "Scene 6",
+            title: "Worked example and exam answer",
+            subtitle: "We finish by turning intuition into exam language.",
+            chooser: "Worked example and answer form",
+            html:
+              '<div class="explainer-layout">' +
+              '<div class="mini-card span-8"><p class="eyebrow">Worked scenario</p><h3>Delivery rider at 7:00 PM, 40% battery, Downtown</h3><p class="sub">Available actions: <code>a1</code> accept short order, <code>a2</code> wait, <code>a3</code> recharge.</p><div class="equation-list"><div class="equation">Immediate winner may be a1 because reward is +3 now.</div><div class="equation">But a1 may move the rider into a bad future state.</div><div class="equation">So the long-term best action may be a2 or a3.</div></div><div class="formula">RL definition:\nAn agent learns a policy by interacting with an environment,\nreceiving reward signals, and improving behavior to maximize\nlong-term reward.</div></div>' +
+              '<div class="mini-card span-4"><p class="eyebrow">Exam-ready 5-mark answer</p><div class="answer-box">Reinforcement learning is a learning framework in which an\nagent interacts with an environment, chooses actions,\nreceives rewards, and learns a policy that maximizes\nlong-term reward.\n\nAt time t the agent observes state S_t, selects action A_t,\nand the environment returns reward R_(t+1) and next state\nS_(t+1).\n\nIts main characteristics are:\n1. trial-and-error learning\n2. evaluative reward feedback\n3. delayed consequences of actions\n\nApplications include robotics, games, recommendation\nsystems, and traffic control.</div></div>' +
+              '<div class="mini-card span-12"><p class="eyebrow">Mastery check</p><ul class="deep-list"><li>Define RL without looking.</li><li>Draw the agent-environment loop and explain each symbol.</li><li>Classify spam filtering, chess, clustering, and traffic control.</li><li>Explain why the best immediate reward action may fail to be best in RL.</li></ul></div>' +
+              '</div>'
+          }
+        ]
+      }
+    };
+
+    let deepState = {
+      topic: "rl-intro",
+      sceneIndex: 0,
+      timer: null
+    };
+
+    function deepCurrentTopic() {
+      return deepTopics[deepState.topic];
+    }
+
+    function pauseDeepExplainer() {
+      clearInterval(deepState.timer);
+      deepState.timer = null;
+    }
+
+    function renderDeepChooser() {
+      const topic = deepCurrentTopic();
+      $("#deep-scene-chooser").innerHTML = topic.scenes.map((scene, index) =>
+        '<button class="scene-choice' + (index === deepState.sceneIndex ? " active" : "") +
+        '" data-scene-index="' + index + '">' +
+        (index + 1) + ". " + scene.kicker +
+        '<small>' + scene.chooser + "</small></button>"
+      ).join("");
+
+      $$("#deep-scene-chooser .scene-choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          pauseDeepExplainer();
+          deepState.sceneIndex = Number(button.getAttribute("data-scene-index"));
+          renderDeepScene();
+        });
+      });
+    }
+
+    function renderDeepScene() {
+      const topic = deepCurrentTopic();
+      const scene = topic.scenes[deepState.sceneIndex];
+      $("#deep-scene-kicker").textContent = scene.kicker;
+      $("#deep-scene-title").textContent = scene.title;
+      $("#deep-scene-subtitle").textContent = scene.subtitle;
+      $("#deep-scene-counter").textContent = (deepState.sceneIndex + 1) + " / " + topic.scenes.length;
+      $("#deep-progress").style.width =
+        ((deepState.sceneIndex + 1) / topic.scenes.length * 100) + "%";
+      $("#deep-scene").innerHTML = scene.html;
+      renderDeepChooser();
+    }
+
+    function nextDeepScene() {
+      const topic = deepCurrentTopic();
+      if (deepState.sceneIndex >= topic.scenes.length - 1) {
+        pauseDeepExplainer();
+        return;
+      }
+      deepState.sceneIndex += 1;
+      renderDeepScene();
+    }
+
+    function playDeepExplainer() {
+      pauseDeepExplainer();
+      deepState.timer = setInterval(nextDeepScene, Number($("#deep-speed").value));
+    }
+
+    function restartDeepExplainer() {
+      pauseDeepExplainer();
+      deepState.sceneIndex = 0;
+      renderDeepScene();
+      playDeepExplainer();
+    }
+
+    $("#deep-topic").addEventListener("change", (event) => {
+      pauseDeepExplainer();
+      deepState.topic = event.target.value;
+      deepState.sceneIndex = 0;
+      renderDeepScene();
+    });
+    $("#deep-play").addEventListener("click", playDeepExplainer);
+    $("#deep-pause").addEventListener("click", pauseDeepExplainer);
+    $("#deep-restart").addEventListener("click", restartDeepExplainer);
+    $("#deep-open-page").addEventListener("click", () => {
+      window.open(deepCurrentTopic().page, "_blank", "noopener");
+    });
 
     // ---------------- Bandit lab ----------------
     const banditEnvironments = {
@@ -1544,6 +2017,7 @@
     resetBandit();
     resetDp();
     resetLearning();
+    renderDeepScene();
     renderQuiz();
   </script>
 </body>
