@@ -1,183 +1,232 @@
-# DRL Mid-Semester: Revised Two-Day Plan
+# DRL Mid-Semester: One-Day Rescue Plan
 
-## Authoritative Scope
+## Purpose
 
-The instructor update dated June 13, 2026 replaces the older syllabus.
+This plan replaces the earlier two-day timetable after Day 1 was lost. It is
+designed so that each major topic can be studied in a separate project chat
+while all chats share progress through `STUDY_PROGRESS.md`.
 
+- Exam date: June 21, 2026, 09:00 AM
 - Exam weight: 30%
-- Pattern: 5 questions, each worth about 6%
-- Mix: conceptual and numerical problems
-- Questions may apply expressions, concepts, and algorithms to scenarios not
-  shown directly in the slides
-- Study sources: lecture slides/notes plus the listed sections of Sutton and
-  Barto
+- Expected pattern: 5 questions of approximately 6 marks each
+- Expected mix: conceptual, scenario-based, and numerical questions
+- Preparation target: full marks, not a guarantee
 
-Included:
+## Confirmed Scope
 
-1. Introduction to RL, TB 1.1-1.4
-2. MAB, TB 2.1-2.7 and 2.9
-3. Finite MDP, TB 3.1-3.8
-4. DP, TB 4.1-4.7, aligned with slides/notes
-5. MC prediction, action-value estimation, and on-policy first-visit MC
-   control for epsilon-soft policies
+1. Introduction to RL, Sutton and Barto Sections 1.1-1.4
+2. Multi-Armed Bandits, Sections 2.1-2.7 and 2.9
+3. Finite MDPs, Sections 3.1-3.8
+4. Dynamic Programming, Sections 4.1-4.7
+5. Monte Carlo prediction, action values, and on-policy first-visit MC control
 
-Excluded:
-
-- Off-policy MC and importance sampling
-- Temporal-Difference learning
-- MCTS, AlphaGo, deep policy gradients, and Distributed ML
-
-Full marks are the preparation target, not a guarantee.
-
-## Learning Method
-
-Use 50 minutes of study followed by a 10-minute break.
-
-For every concept:
-
-1. See the idea through a diagram or visualization.
-2. Explain it aloud in simple language.
-3. Define every symbol and derive the expression.
-4. Solve one worked example.
-5. Solve a similar problem without looking.
-6. Write a marks-oriented answer.
-7. Complete a closed-book check.
-
-Do not spend the two days passively watching every recording. Use recordings
-only to resolve a specific point after consulting slides and textbook sections.
+Do not study off-policy MC, importance sampling, TD learning, SARSA,
+Q-learning, MCTS, AlphaGo, or deep policy gradients for this exam.
 
 ---
 
-# Day 1: Foundations, Bandits, And MDP
+## How To Use Separate Chats
 
-## 1:30 PM-1:50 PM: Diagnostic And Setup
-
-Create five notebook sections: RL, MAB, MDP, DP, MC.
-
-For each section, write what you remember without notes and mark it:
-
-- Red: cannot explain
-- Yellow: recognize but cannot solve
-- Green: can explain and calculate
-
-## 1:50 PM-3:00 PM: Introduction To RL
-
-Textbook: Sections 1.1-1.4.
-
-Learn:
-
-- what makes a problem reinforcement learning
-- interaction, trial and error, and evaluative feedback
-- delayed consequences
-- agent, environment, action, state, reward, and policy
-- differences from supervised and unsupervised learning
-- applications: games, robotics, recommendations, traffic, healthcare
-
-Visual task:
-
-```mermaid
-flowchart LR
-    S["State S_t"] --> A["Agent selects A_t"]
-    A --> E["Environment"]
-    E --> R["Reward R_(t+1)"]
-    E --> S2["Next state S_(t+1)"]
-    S2 --> A
-```
-
-Mastery check:
-
-1. Define RL in your own words.
-2. Classify three scenarios as RL or non-RL and justify them.
-3. Identify the agent, actions, environment, and reward in two applications.
-
-## 3:10 PM-5:20 PM: MAB Foundations
-
-Textbook: Sections 2.1-2.4.
-
-Learn:
-
-- k-armed bandit definition and applications
-- true action value `q_*(a)` versus estimate `Q_t(a)`
-- greedy and epsilon-greedy selection
-- 10-armed testbed
-- sample-average action values
-- incremental implementation
-
-Core expressions:
+Open one project chat for each block below. At the start of that chat, use a
+request such as:
 
 ```text
-q_*(a) = E[R_t | A_t=a]
-
-Q_(n+1) = Q_n + (1/n)[R_n - Q_n]
-
-P(select unique greedy action)
-= (1 - epsilon) + epsilon/k
+Teach me Block 2: Multi-Armed Bandits from the one-day rescue plan.
+Follow the drl-midsem-tutor workflow, use the sample paper where relevant,
+assess me, and update STUDY_PROGRESS.md with actual evidence.
 ```
 
-Practice:
+Each topic chat must:
 
-- Perform four action-value updates by hand.
-- Calculate the probability of selecting the greedy action for different `k`
-  and `epsilon`.
-- Explain the axes and behavior of average-reward and optimal-action graphs in
-  the 10-armed testbed.
-- Use the **Bandit Lab** in `DRL_VISUAL_LAB.html`.
+1. Read `PROJECT_CONTEXT.md`, `STUDY_PROGRESS.md`, and its block below.
+2. Inspect relevant instructor material and sample-paper analysis.
+3. Research the topic using authoritative written and reputable video sources.
+4. Teach intuition, visualization, notation, derivation, and one worked example.
+5. Give the learner a similar problem to solve independently.
+6. Solve the matching sample-paper part after teaching the required concept.
+7. Finish with a closed-book check.
+8. Update `STUDY_PROGRESS.md` only from assessed evidence.
 
-## 5:20 PM-6:00 PM: Meal And Walk
+Do not treat passive acknowledgement such as "understood" as mastery.
 
-## 6:00 PM-7:45 PM: Advanced Bandit Methods
+---
 
-Textbook: Sections 2.5-2.7 and 2.9.
+## One-Day Timetable
 
-Learn:
+Use 50 minutes of focused study followed by a 10-minute break. The exact clock
+time may shift; preserve the order and approximate duration.
 
-- tracking non-stationary action values
-- constant step size versus sample average
+| Block | Duration | Topic |
+|---|---:|---|
+| Setup | 20 min | Diagnostic and formula baseline |
+| 1 | 40 min | Introduction to RL and problem classification |
+| 2 | 2 hr | Multi-Armed Bandits |
+| 3 | 1 hr 40 min | Finite MDPs |
+| Meal | 40 min | Food and short walk |
+| 4 | 2 hr 20 min | Dynamic Programming |
+| 5 | 2 hr 10 min | Monte Carlo methods |
+| 6 | 75 min | Five-question timed mock |
+| Repair | 45 min | Error log and final formula reconstruction |
+
+The timetable is intensive. Protect at least seven hours of sleep rather than
+extending study with low-quality late-night reading.
+
+---
+
+# Setup: Diagnostic And Baseline
+
+## Objective
+
+Determine what can already be recalled and create a baseline without spending
+more than 20 minutes.
+
+## Tasks
+
+Without notes:
+
+1. Define RL and draw the agent-environment loop.
+2. Write any remembered Bandit, return, Bellman, DP, or MC formula.
+3. Classify one problem as an ordinary Bandit, associative Bandit, or MDP.
+4. Mark each syllabus area:
+   - Red: cannot explain
+   - Yellow: recognize but cannot solve
+   - Green: can explain and solve
+
+Do not delay the schedule to repair every diagnostic mistake immediately.
+Record the weaknesses and begin Block 1.
+
+---
+
+# Block 1: Introduction To RL
+
+## Time Budget
+
+40 minutes.
+
+## Essential Content
+
+- RL definition and applications
+- agent, environment, state, action, reward, and policy
+- trial-and-error and evaluative feedback
+- delayed consequences and long-term reward
+- RL versus supervised and unsupervised learning
+- ordinary Bandit versus associative Bandit versus MDP
+
+## Connecting Example
+
+Use a food-delivery rider:
+
+- agent: rider or decision-making app
+- environment: traffic, restaurants, customers, weather, and battery
+- state: location, traffic, time, and battery
+- action: accept, reject, recharge, or choose a route
+- reward: earnings minus delay, energy, and penalties
+
+## Required Practice
+
+1. Classify three unfamiliar scenarios as RL or non-RL.
+2. Identify all RL components in one practical scenario.
+3. Explain why the largest immediate reward may not produce the best
+   long-term outcome.
+4. Complete sample-paper Question 1(a) and 1(b).
+
+## Exit Check
+
+Proceed only after the learner can:
+
+- define RL without notes;
+- draw and explain the interaction loop;
+- distinguish associative Bandit from MDP using future state dependence.
+
+---
+
+# Block 2: Multi-Armed Bandits
+
+## Time Budget
+
+2 hours.
+
+## Essential Content
+
+- k-armed Bandit and exploration versus exploitation
+- true action value `q_*(a)` and estimate `Q_t(a)`
+- greedy and epsilon-greedy action selection
+- 10-armed testbed interpretation
+- sample-average and incremental implementation
+- constant step size for non-stationarity
 - optimistic initial values
 - UCB action selection
 - associative search
 
-Core expression:
+## Core Expressions
 
 ```text
+q_*(a) = E[R_t | A_t=a]
+
+Q_(n+1) = Q_n + alpha_n[R_n - Q_n]
+
+P(unique greedy action)
+= (1 - epsilon) + epsilon/k
+
 A_t = argmax_a [Q_t(a) + c sqrt(ln(t) / N_t(a))]
 ```
 
-Key distinctions:
+For a stationary sample average, `alpha_n=1/n`. For a changing problem, use a
+constant `alpha` so recent rewards receive greater weight.
 
-- Sample average remembers all past rewards equally.
-- Constant `alpha` gives more weight to recent rewards.
-- Optimistic initialization encourages early exploration but its effect fades.
-- UCB combines current value and uncertainty.
-- Associative search uses context to select different actions in different
-  situations; ordinary bandits have one repeated situation.
+## Required Numericals
 
-Practice:
+1. Perform at least four incremental action-value updates.
+2. Calculate epsilon-greedy action probabilities.
+3. Calculate and compare UCB scores for at least three actions.
+4. Explain one non-stationary example and choose the appropriate step size.
+5. Interpret average-reward and optimal-action graphs from the testbed.
 
-- Calculate UCB scores for three actions.
-- Explain what happens when `c` increases.
-- Convert a restaurant bandit into associative search by adding lunch/dinner
-  or location context.
+## Sample-Paper Integration
 
-## 7:45 PM-8:25 PM: Dinner
+Complete sample-paper Question 3:
 
-## 8:25 PM-10:45 PM: Finite MDP
+- constant-step action-value updates;
+- meaning of `alpha`;
+- UCB confidence;
+- definite versus possible epsilon exploration.
 
-Textbook: Sections 3.1-3.8.
+Also connect Question 1(b) to associative search.
 
-Learn:
+## Exit Check
+
+Proceed only after the learner independently solves:
+
+- one constant-step update sequence;
+- one epsilon-greedy probability;
+- one UCB action selection;
+- one Bandit versus associative Bandit classification.
+
+Use the Bandit section of `DRL_VISUAL_LAB.html`, predicting each update before
+running it.
+
+---
+
+# Block 3: Finite Markov Decision Processes
+
+## Time Budget
+
+1 hour 40 minutes.
+
+## Essential Content
 
 - agent-environment interface
 - goals and reward hypothesis
 - episodic and continuing tasks
-- returns and discount factor
+- return and discount factor
 - policies
-- state and action values
+- state-value and action-value functions
 - transition dynamics
-- optimal values and optimal policies
+- optimal policies and value functions
+- Bellman expectation and optimality ideas
 - optimality and approximation
 
-Core expressions:
+## Core Expressions
 
 ```text
 G_t = R_(t+1) + gamma R_(t+2) + gamma^2 R_(t+3) + ...
@@ -187,48 +236,59 @@ v_pi(s) = E_pi[G_t | S_t=s]
 q_pi(s,a) = E_pi[G_t | S_t=s, A_t=a]
 ```
 
-Practice:
+## Required Numericals
 
-- Formulate a food-delivery problem as an MDP.
-- Calculate three discounted returns.
-- Distinguish `v_pi`, `q_pi`, `v_*`, and `q_*`.
-- Perform one Bellman expectation and one Bellman optimality backup.
-- Explain why exact optimality may need approximation in a large state space.
+1. Calculate at least three discounted returns.
+2. Distinguish `v_pi`, `q_pi`, `v_*`, and `q_*`.
+3. Formulate a practical scenario as an MDP.
+4. Perform one Bellman expectation backup.
+5. Explain why a state must include all information needed for the Markov
+   property.
 
-## 10:55 PM-11:25 PM: Day 1 Recall
+## Sample-Paper Integration
 
-Without notes:
+Complete sample-paper Question 2:
 
-- Define RL.
-- Draw the agent-environment loop.
-- Write the bandit incremental update and UCB expression.
-- Explain associative versus non-associative bandits.
-- Write the MDP return, state-value, and action-value expressions.
+- MDP components and dynamics;
+- hidden state needed for four consecutive optimal readings;
+- reward-design reasoning;
+- episodic classification;
+- effect of a very small `gamma`.
 
-Correct missing pieces in another color, then sleep for at least seven hours.
+Question 1(c) belongs primarily to Block 4 but may be previewed here as a
+Bellman optimality calculation.
+
+## Exit Check
+
+Proceed only after the learner independently:
+
+- calculates a discounted return;
+- defines `v_pi(s)` and `q_pi(s,a)`;
+- formulates an MDP with a valid state;
+- explains immediate reward versus long-term value.
 
 ---
 
-# Day 2: Dynamic Programming And On-Policy Monte Carlo
+# Block 4: Dynamic Programming
 
-## 7:30 AM-8:00 AM: Retrieval Warm-Up
+## Time Budget
 
-Reconstruct the Day 1 formula sheet without notes. Spend more time retrieving
-than rereading.
+2 hours 20 minutes.
 
-## 8:00 AM-10:40 AM: Policy Evaluation And Improvement
-
-Textbook: Sections 4.1-4.2, aligned with slides/notes.
-
-Learn:
+## Essential Content
 
 - why DP requires a complete model
 - iterative policy evaluation
-- synchronous sweeps
 - policy improvement
-- greedy policy construction
+- policy iteration
+- value iteration
+- synchronous and asynchronous DP
+- Generalized Policy Iteration
+- efficiency and curse of dimensionality
 
-Core update:
+## Core Updates
+
+Policy evaluation:
 
 ```text
 V_(k+1)(s) =
@@ -236,25 +296,7 @@ sum_a pi(a|s) sum_(s',r) p(s',r|s,a)
 [r + gamma V_k(s')]
 ```
 
-Practice:
-
-- Perform two evaluation sweeps on a two-state MDP.
-- Calculate every action value used for policy improvement.
-- Improve the policy greedily.
-- Use **Bellman + DP** in the visual lab.
-
-## 10:50 AM-12:50 PM: Policy Iteration And Value Iteration
-
-Textbook: Sections 4.3-4.4.
-
-Learn:
-
-- complete policy-iteration cycle
-- policy stability
-- value iteration as truncated evaluation plus improvement
-- convergence and stopping threshold
-
-Core update:
+Value iteration:
 
 ```text
 V_(k+1)(s) =
@@ -262,91 +304,88 @@ max_a sum_(s',r) p(s',r|s,a)
 [r + gamma V_k(s')]
 ```
 
-Comparison:
+## Critical Distinction
 
-| Method | Evaluation | Improvement | Stop |
-|---|---|---|---|
-| Policy iteration | Evaluate current policy | Separate greedy step | Policy stable |
-| Value iteration | One optimality backup | Max inside update | Value change small |
+| Method | Backup |
+|---|---|
+| Fixed-policy evaluation | weighted average using `pi(a|s)` |
+| Value iteration | maximum over actions |
 
-## 12:50 PM-1:35 PM: Lunch
+Policy iteration alternates substantial policy evaluation and greedy policy
+improvement. Value iteration combines truncated evaluation and improvement by
+placing `max` inside every update.
 
-## 1:35 PM-2:50 PM: Asynchronous DP, GPI, And Efficiency
+## Required Numericals
 
-Textbook: Sections 4.5-4.7.
+1. Perform at least two policy-evaluation sweeps on a small MDP.
+2. Calculate action values and greedily improve a policy.
+3. Perform at least two value-iteration sweeps.
+4. Extract a greedy policy from the final value table.
+5. Identify whether a given update schedule is synchronous or asynchronous.
 
-Learn:
+## Required Brief Theory
 
-- synchronous versus asynchronous updates
-- in-place and prioritized update intuition
-- Generalized Policy Iteration
-- interaction between evaluation and improvement
-- computational cost and curse of dimensionality
-- why DP is useful conceptually but difficult for very large MDPs
+- GPI: evaluation and improvement interact and drive each other.
+- Asynchronous DP: states need not all be updated in identical ordered sweeps.
+- Efficiency limitation: time and memory grow rapidly with states and actions.
 
-Scenario practice:
+## Sample-Paper Integration
 
-- Decide whether an update schedule is synchronous or asynchronous.
-- Explain how value iteration fits GPI.
-- Discuss the memory and computation needed for a large state space.
+Complete sample-paper Question 1(c), showing:
 
-## 3:00 PM-5:10 PM: Monte Carlo Prediction
+1. formula;
+2. action-wise expected values;
+3. maximum action value;
+4. final state-value vector;
+5. greedy action interpretation.
 
-Textbook: Chapter 5, on-policy portion only.
+## Exit Check
 
-Learn:
+Proceed only after the learner independently:
 
-- learning without a model from complete episodes
+- chooses the correct evaluation or optimality equation;
+- completes one full state backup;
+- distinguishes policy iteration and value iteration;
+- explains synchronous versus asynchronous updates.
+
+Use the Bellman and DP section of `DRL_VISUAL_LAB.html`.
+
+---
+
+# Block 5: Monte Carlo Methods
+
+## Time Budget
+
+2 hours 10 minutes.
+
+## Essential Content
+
+- learning from complete episodes without a model
 - return as the MC target
-- first-visit MC prediction
-- every-visit comparison
-- incremental/sample-average estimation
+- first-visit and every-visit prediction
+- state-value estimation
+- action-value estimation
+- why `Q(s,a)` is required for model-free control
+- on-policy first-visit MC control
+- epsilon-soft and epsilon-greedy policy improvement
 
-Core updates:
+Do not enter off-policy methods or importance sampling.
+
+## Core Updates
+
+Backward return:
 
 ```text
 G <- gamma G + R_(t+1)
+```
 
+Incremental value estimate:
+
+```text
 V(S_t) <- V(S_t) + [1/N(S_t)][G - V(S_t)]
 ```
 
-Practice:
-
-- Calculate returns backward through an episode.
-- Calculate first-visit and every-visit estimates for a repeated state.
-- Explain why MC does not bootstrap and waits for episode completion.
-
-## 5:10 PM-5:35 PM: Break
-
-## 5:35 PM-7:15 PM: MC Estimation Of Action Values
-
-Learn:
-
-- `q_pi(s,a)` as expected return following a state-action pair
-- first visit to a state-action pair
-- maintaining counts and incremental averages
-- why action values enable model-free policy improvement
-- need for exploration
-
-Practice:
-
-- From three episodes, list all first-visit state-action returns.
-- Calculate `Q(s,a)` for every observed pair.
-- Explain why `V(s)` alone cannot choose the best action without a model.
-
-## 7:15 PM-7:55 PM: Dinner
-
-## 7:55 PM-9:15 PM: On-Policy First-Visit MC Control
-
-Learn:
-
-- on-policy means the policy being improved also generates the episodes
-- epsilon-soft policy
-- first-visit action-value update
-- epsilon-greedy policy improvement
-- maintaining exploration while becoming greedy
-
-For `m = |A(s)|` actions:
+For `m=|A(s)|` actions:
 
 ```text
 pi(a|s) =
@@ -354,65 +393,81 @@ pi(a|s) =
   epsilon/m,                otherwise
 ```
 
-Algorithm:
+## Control Loop
 
 ```text
-Initialize Q(s,a), counts, and an epsilon-soft policy
-Repeat:
-  Generate a complete episode using the current policy
-  Work backward to calculate returns
-  For each first-visited (s,a):
-    update Q(s,a) using the sampled return
-    improve pi(.|s) to epsilon-greedy with respect to Q
+Generate a complete episode using the current epsilon-soft policy
+-> calculate returns backward
+-> update each first-visited Q(s,a)
+-> make the same policy epsilon-greedy with respect to Q
+-> repeat
 ```
 
-Use **On-Policy MC** in `DRL_VISUAL_LAB.html`. Predict the greedy action and
-policy probability before running each episode.
+## Required Numericals
 
-Mastery check:
+1. Calculate returns backward through one episode.
+2. Compare first-visit and every-visit estimates for a repeated state.
+3. Estimate `Q(s,a)` from episode data.
+4. Calculate epsilon-soft probabilities.
+5. Trace one complete on-policy first-visit control update.
 
-1. Distinguish MC prediction, action-value estimation, and control.
-2. Calculate epsilon-soft probabilities.
-3. Trace one complete first-visit control update.
-4. Explain why the algorithm continues exploring.
-5. Explain how the epsilon-soft policy both generates episodes and is improved.
+## Sample-Paper Integration
 
-## 9:25 PM-10:40 PM: Five-Question Timed Mock
+Complete sample-paper Question 4:
 
-Use approximately 75 minutes: about 15 minutes per question.
+- why `V(s)` alone is insufficient for model-free action selection;
+- why a deterministic policy may fail to explore;
+- discounted first-visit state-action returns;
+- revised `Q` table;
+- improved epsilon-soft policy table.
 
-### Question 1: Introduction To RL
+## Exit Check
 
-- Definition, characteristics, applications, and scenario classification
+Proceed only after the learner independently:
 
-### Question 2: Multi-Armed Bandits
+- identifies which repeated visits first-visit MC ignores;
+- calculates episode returns;
+- updates one `Q(s,a)`;
+- improves a policy while keeping every action probability non-zero;
+- distinguishes prediction, action-value estimation, and control.
 
-- Incremental update, 10-armed testbed interpretation, UCB, non-stationarity,
-  optimistic values, or associative search
+Use the On-Policy MC section of `DRL_VISUAL_LAB.html`.
 
-### Question 3: Finite MDP
+---
 
-- Return calculation, policy/value definitions, and Bellman backup
+# Block 6: Five-Question Timed Mock
 
-### Question 4: Dynamic Programming
+## Time Budget
 
-- Policy/value iteration numerical plus asynchronous DP, GPI, or efficiency
+75 minutes, approximately 15 minutes per question.
 
-### Question 5: Monte Carlo
+## Paper Structure
 
-- First-visit prediction, action-value estimation, and on-policy epsilon-soft
-  control
+1. RL definition, application, and problem classification
+2. Bandit update, epsilon-greedy, UCB, or non-stationarity
+3. MDP formulation, return, policy, or values
+4. DP policy/value iteration numerical plus brief theory
+5. First-visit MC action values and on-policy epsilon-soft control
 
-Marking priorities:
+## Answering Rules
 
-- 35% correct calculations
-- 25% expressions and algorithms
-- 25% conceptual/scenario reasoning
-- 15% structure, notation, and interpretation
+For numericals:
 
-## 10:40 PM-11:10 PM: Error Repair And Final Sheet
+1. Given values
+2. Formula
+3. Substitution
+4. Intermediate calculations
+5. Final answer
+6. One-line interpretation
 
-For every error, write:
+For theory:
+
+1. Direct definition
+2. Key distinction or formula
+3. Scenario-specific justification
+4. Advantage or limitation when relevant
+
+After the mock, record every mistake in `practice/error-log.md` as:
 
 ```text
 Error:
@@ -421,58 +476,66 @@ Correct rule:
 One new example:
 ```
 
-Final sheet:
+---
 
-- RL loop and defining characteristics
-- Bandit update, epsilon-greedy probability, UCB, associative search
-- Return, `v_pi`, `q_pi`, optimal values
-- Policy evaluation and value iteration
-- Policy iteration, asynchronous DP, GPI, efficiency
-- MC first-visit prediction
-- MC action-value estimation
-- On-policy epsilon-soft control probabilities and algorithm
+# Final Repair And Formula Sheet
+
+## Time Budget
+
+45 minutes.
+
+Reconstruct from memory:
+
+1. agent-environment loop and RL definition
+2. incremental Bandit update
+3. epsilon-greedy greedy-action probability
+4. UCB equation
+5. return, `v_pi`, and `q_pi`
+6. policy-evaluation equation
+7. value-iteration equation
+8. first-visit MC return update
+9. epsilon-soft probabilities
+10. on-policy MC control loop
+
+Repair only mock errors and missing high-value formulas. Do not begin a new
+chapter or watch long general lectures at this stage.
 
 ---
 
-# Exam Morning
+# Exam-Morning Revision
 
 Use 60-75 minutes:
 
 1. Rebuild formulas and algorithms from memory: 20 minutes.
-2. Solve one bandit/UCB problem: 10 minutes.
-3. Solve one return/Bellman backup: 10 minutes.
-4. Trace one DP update: 10 minutes.
-5. Solve one MC first-visit/action-value update: 15 minutes.
-6. Recite the on-policy MC control algorithm: 5 minutes.
+2. Solve one Bandit or UCB numerical: 10 minutes.
+3. Solve one discounted return or Bellman backup: 10 minutes.
+4. Solve one value-iteration update: 10 minutes.
+5. Solve one first-visit MC action-value update: 15 minutes.
+6. Recite on-policy epsilon-soft control: 5 minutes.
 
-Do not open TD or off-policy MC material.
+Do not open excluded TD or off-policy material.
 
-## High-Probability Mistakes
+## High-Risk Mistakes
 
-- Confusing immediate reward with return
-- Confusing true action value with its estimate
-- Forgetting random exploration can select the greedy action
-- Using sample averages for a changing problem without discussing recency
-- Ignoring context in associative search
-- Using `max` inside fixed-policy evaluation
-- Forgetting `max` inside value iteration
-- Confusing synchronous and asynchronous updates
-- Treating first-visit and every-visit MC as identical
-- Estimating only `V(s)` when model-free action selection requires `Q(s,a)`
-- Making an epsilon-soft policy completely greedy
-- Describing behavior and target policies or importance sampling even though
-  they are outside the revised scope
+- confusing immediate reward with return
+- confusing `q_*(a)` with `Q_t(a)`
+- forgetting random exploration can select the greedy action
+- using sample averages without discussing non-stationarity
+- missing context in associative search
+- using `max` during fixed-policy evaluation
+- forgetting `max` during value iteration
+- mixing synchronous and asynchronous values in the same claimed sweep
+- treating first-visit and every-visit MC as identical
+- using only `V(s)` for model-free action selection
+- making an epsilon-soft policy fully greedy
+- discussing off-policy or TD methods that are outside the confirmed scope
 
-## Readiness Checklist
+## Completion Standard
 
-- I can explain RL and classify new scenarios.
-- I can interpret the 10-armed testbed.
-- I can perform incremental, constant-step, and UCB calculations.
-- I can explain optimistic values and associative search.
-- I can formulate a finite MDP and calculate returns.
-- I can distinguish policy, value, and optimal value functions.
-- I can solve policy evaluation and value iteration updates.
-- I can explain asynchronous DP, GPI, and DP efficiency.
-- I can calculate first-visit MC state and action values.
-- I can trace on-policy first-visit MC control for an epsilon-soft policy.
-- I can complete five questions in the available exam time.
+The learner is exam-ready only after:
+
+- all five topic blocks have assessed evidence in `STUDY_PROGRESS.md`;
+- at least one independent numerical is completed for Bandits, DP, and MC;
+- the timed mock is completed;
+- mock errors are repaired with a new example;
+- the final formula sheet can be reconstructed largely from memory.

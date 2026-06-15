@@ -123,7 +123,7 @@ The food-delivery rider remains the connecting example:
 
 ## Existing Assets
 
-- `DRL_MIDSEM_2_DAY_PLAN.md`: revised timetable and exam strategy
+- `DRL_MIDSEM_2_DAY_PLAN.md`: one-day rescue timetable and per-chat topic route
 - `DRL_VISUAL_LAB.html`: Bandit, Bellman/DP, on-policy MC control, and recall
   visualizations
 - `STUDY_PROGRESS.md`: cross-chat progress and evidence

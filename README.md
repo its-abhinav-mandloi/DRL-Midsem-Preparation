@@ -26,7 +26,7 @@ mid-semester syllabus.
   scope, teaching strategy, assets, and current state.
 - [`STUDY_PROGRESS.md`](STUDY_PROGRESS.md): cross-chat mastery evidence,
   current focus, session log, and next actions.
-- [`DRL_MIDSEM_2_DAY_PLAN.md`](DRL_MIDSEM_2_DAY_PLAN.md): detailed two-day
+- [`DRL_MIDSEM_2_DAY_PLAN.md`](DRL_MIDSEM_2_DAY_PLAN.md): detailed one-day
   timetable, formulas, worked-practice structure, mastery checks, and exam
   strategy.
 - [`DRL_VISUAL_LAB.html`](DRL_VISUAL_LAB.html): dependency-free interactive
