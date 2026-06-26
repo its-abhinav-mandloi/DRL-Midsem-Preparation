@@ -8,17 +8,27 @@ while all chats share progress through `STUDY_PROGRESS.md`.
 
 - Exam date: June 21, 2026, 09:00 AM
 - Exam weight: 30%
-- Expected pattern: 5 questions of approximately 6 marks each
+- Expected pattern: 5 questions, each about 6% weight
 - Expected mix: conceptual, scenario-based, and numerical questions
+- Latest instructor clarification: portions end at Monte Carlo on-policy
+  methods; off-policy methods are excluded
 - Preparation target: full marks, not a guarantee
 
 ## Confirmed Scope
 
-1. Introduction to RL, Sutton and Barto Sections 1.1-1.4
-2. Multi-Armed Bandits, Sections 2.1-2.7 and 2.9
-3. Finite MDPs, Sections 3.1-3.8
-4. Dynamic Programming, Sections 4.1-4.7
-5. Monte Carlo prediction, action values, and on-policy first-visit MC control
+1. Introduction to RL: definition and applications, Sutton and Barto Sections
+   1.1-1.4
+2. Multi-Armed Bandits: k-armed Bandits, action-value methods, 10-armed
+   testbed, incremental implementation, non-stationarity, optimistic initial
+   values, UCB, and associative search, Sections 2.1-2.7 and 2.9
+3. Finite MDPs: agent-environment interface, rewards, returns, policies,
+   values, optimal values, and approximation, Sections 3.1-3.8
+4. Dynamic Programming: evaluation, improvement, policy iteration, value
+   iteration, asynchronous DP, GPI, and efficiency, Sections 4.1-4.7; align
+   notation and examples with lecture slides/notes
+5. Monte Carlo Methods: prediction, action-value estimation, and on-policy
+   first-visit MC control for epsilon-soft policies; use Chapter 5 only up to
+   the listed on-policy methods
 
 Do not study off-policy MC, importance sampling, TD learning, SARSA,
 Q-learning, MCTS, AlphaGo, or deep policy gradients for this exam.
@@ -40,12 +50,15 @@ Each topic chat must:
 
 1. Read `PROJECT_CONTEXT.md`, `STUDY_PROGRESS.md`, and its block below.
 2. Inspect relevant instructor material and sample-paper analysis.
-3. Research the topic using authoritative written and reputable video sources.
+3. Use lecture slides/notes first, then Sutton and Barto's relevant sections;
+   use external explanations only for supporting intuition.
 4. Teach intuition, visualization, notation, derivation, and one worked example.
 5. Give the learner a similar problem to solve independently.
 6. Solve the matching sample-paper part after teaching the required concept.
 7. Finish with a closed-book check.
 8. Update `STUDY_PROGRESS.md` only from assessed evidence.
+9. Update `practice/topic-wise-question-table.md` for every completed topic,
+   question, quiz, mock, or sample-paper subpart.
 
 Do not treat passive acknowledgement such as "understood" as mastery.
 
@@ -369,7 +382,9 @@ Use the Bellman and DP section of `DRL_VISUAL_LAB.html`.
 - on-policy first-visit MC control
 - epsilon-soft and epsilon-greedy policy improvement
 
-Do not enter off-policy methods or importance sampling.
+Do not enter off-policy methods or importance sampling. If "exploring starts"
+appears in a source question, treat it only as a brief exploration contrast and
+answer the exam remedy using epsilon-soft on-policy control.
 
 ## Core Updates
 
@@ -448,6 +463,8 @@ Use the On-Policy MC section of `DRL_VISUAL_LAB.html`.
 3. MDP formulation, return, policy, or values
 4. DP policy/value iteration numerical plus brief theory
 5. First-visit MC action values and on-policy epsilon-soft control
+
+Treat each mock question as roughly one 6% exam-weight unit.
 
 ## Answering Rules
 

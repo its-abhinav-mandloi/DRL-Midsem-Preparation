@@ -53,6 +53,8 @@ After an assessed lesson:
 3. Record misconceptions in the mistake section.
 4. Add one concrete next action.
 5. Append a dated session-log row.
+6. Update the matching row or rows in `practice/topic-wise-question-table.md`
+   with `Status`, `Last assessed`, and `Evidence / next action`.
 
 Do not change progress for merely generating notes or solutions.
 

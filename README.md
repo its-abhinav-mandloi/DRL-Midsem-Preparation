@@ -38,12 +38,18 @@ mid-semester syllabus.
 - [`notes/`](notes/), [`practice/`](practice/), and
   [`sample-papers/`](sample-papers/): durable outputs created during tutoring.
 
+## External Resources
+
+- [Bansal AI DRL interactive lectures](https://learning.bansal-ai.in/): use the live panels for agent-environment loops, bandits, MDPs, dynamic programming, and Monte Carlo before solving numericals; skip TD panels for this mid-semester scope.
+- [DRL Session 1 visual companion](https://learning.bansal-ai.in/drl-s1-intro/lecture.html): quick entry point for RL fundamentals, explore/exploit, and credit assignment; skip TD-specific update material.
+- [BitsNotes Deep Reinforcement Learning](https://bitsnotes.com/subject/Deep%20Reinforcement%20Learning): use after visualization for lecture-wise written notes, study guides, and practice quiz revision.
+
 ## Starting A New Codex Chat
 
 Open a new chat inside this repository and ask naturally, for example:
 
 - `Teach me RL fundamentals from the beginning.`
-- `Continue from my current progress.`
+- `Start the next topic from zero in this new chat.`
 - `Quiz me on MDP and Bellman equations.`
 - `Analyze the attached sample paper and update the plan.`
 
@@ -52,7 +58,7 @@ context and progress files and can invoke `$drl-midsem-tutor`. You can also
 invoke it explicitly:
 
 ```text
-Use $drl-midsem-tutor to continue my next lesson.
+Use $drl-midsem-tutor to start the next DRL topic from zero in this new chat.
 ```
 
 ## Using the Visual Lab

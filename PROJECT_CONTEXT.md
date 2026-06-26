@@ -15,13 +15,15 @@ The DRL instructors supplied a revised syllabus on June 13, 2026. This update
 overrides the older slide that included Temporal-Difference learning.
 
 - Exam weight: 30%
-- Pattern: 5 questions, each worth about 6%
+- Pattern: 5 questions, each worth about 6% weight
 - Expected mix: conceptual and numerical problems
 - Required ability: understand expressions, concepts, and algorithms well
   enough to apply them to scenarios beyond the examples in the slides
 - Preparation sources: lecture material and slides/notes, supported by the
   relevant sections of Sutton and Barto
 - Exam date: June 21, 2026, 09:00 AM
+- Instructor clarification: portions are only up to Monte Carlo on-policy
+  methods; no off-policy methods
 
 ## Confirmed Syllabus
 
@@ -70,7 +72,7 @@ overrides the older slide that included Temporal-Difference learning.
 - Monte Carlo estimation of action values
 - Monte Carlo control
 - On-policy first-visit MC control for epsilon-soft policies
-- Sutton and Barto Chapter 5, only through the on-policy methods listed above
+- Sutton and Barto Chapter 5, only through the listed on-policy methods
 
 ## Explicitly Out Of Scope
 
@@ -127,6 +129,8 @@ The food-delivery rider remains the connecting example:
 - `DRL_VISUAL_LAB.html`: Bandit, Bellman/DP, on-policy MC control, and recall
   visualizations
 - `STUDY_PROGRESS.md`: cross-chat progress and evidence
+- `practice/topic-wise-question-table.md`: question-level tracker with topic,
+  difficulty, type, likelihood, completion status, and evidence
 - `.agents/skills/drl-midsem-tutor/`: reusable tutoring workflow
 - `Materials/` and `Recordings/`: local instructor-provided sources excluded
   from Git

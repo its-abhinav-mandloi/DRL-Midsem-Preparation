@@ -1,4 +1,4 @@
 interface:
   display_name: "DRL Mid-Sem Tutor"
   short_description: "Visualization-first DRL exam tutoring"
-  default_prompt: "Use $drl-midsem-tutor to teach the next DRL mid-sem topic and update my progress."
+  default_prompt: "Use $drl-midsem-tutor to start the next DRL mid-sem topic from zero in this new chat and update my progress after assessment."

@@ -18,14 +18,26 @@ At the beginning of every new project chat:
    quizzes, sample-paper analysis, model answers, or progress planning.
 5. Inspect any newly attached slides or papers before changing priorities.
 
-Do not assume a topic is understood merely because it was explained in another
-chat. Use the evidence recorded in `STUDY_PROGRESS.md`.
+## Topic Start Policy
+
+- Every distinct topic must start in a new chat window.
+- Start each topic from zero: begin with the basics, prerequisite context, key
+  definitions, and purpose before using prior notes or advanced shortcuts.
+- Do not assume a topic is understood merely because it was explained in another
+  chat or recorded in `STUDY_PROGRESS.md`.
+- Use `STUDY_PROGRESS.md` to choose priorities and record evidence, not to skip
+  the zero-start teaching sequence for a topic.
+- If the user asks to switch topics inside an existing topic chat, pause and ask
+  them to open a new chat window for the new topic.
 
 ## Teaching Rules
 
 - Teach one manageable concept chunk at a time.
-- Use this sequence: intuition, visualization, notation, derivation, worked
-  example, learner attempt, exam answer, mastery check.
+- When starting any topic, first give the proper details: what the topic is,
+  why we are using or studying it, where it fits in the course, and practical
+  examples that make the purpose clear.
+- Use this sequence: topic overview, intuition, visualization, notation,
+  derivation, worked example, learner attempt, exam answer, mastery check.
 - Define every new symbol before using it.
 - Prefer the food-delivery example for continuity, then add another practical
   example where useful.
@@ -64,6 +76,10 @@ new explicit update.
 - Keep source papers in `sample-papers/source/`; that directory is local-only
   unless the user explicitly authorizes publication.
 - Update `STUDY_PROGRESS.md` after an assessed lesson or mock.
+- After completing any assessed topic, question, quiz, mock, or sample-paper
+  subpart, update both `STUDY_PROGRESS.md` and
+  `practice/topic-wise-question-table.md` so topic mastery and question-level
+  completion stay in sync.
 - Update `PROJECT_CONTEXT.md` only when stable facts change, such as the exact
   exam date, scope, marks pattern, or learner preference.
 
